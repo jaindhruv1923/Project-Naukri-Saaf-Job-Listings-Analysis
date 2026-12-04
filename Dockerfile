@@ -1,5 +1,5 @@
 # Naukri Saaf — Multi-Stage Production Container
-FROM python:3.11-slim as base
+FROM python:3.15-slim as base
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1 \
