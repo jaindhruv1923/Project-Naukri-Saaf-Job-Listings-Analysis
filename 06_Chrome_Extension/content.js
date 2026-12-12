@@ -164,7 +164,11 @@ function scrapeJob() {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === "GET_JOB_DATA") {
-    sendResponse(scrapeJob());
+    try {
+      sendResponse(scrapeJob());
+    } catch (error) {
+      sendResponse({ error: error.message });
+    }
   }
   return true;
 });
