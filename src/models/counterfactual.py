@@ -27,8 +27,13 @@ class CounterfactualExplainer:
         """
         Calculates counterfactual shifts across the primary risk drivers.
         """
-        prob = float(current_prob)
-        perturbations = []
+        prob = max(0.0, min(1.0, float(current_prob)))
+        days_live = max(0.0, float(days_live))
+        desc_length_words = max(0, int(desc_length_words))
+        employer_repost_count = max(0, int(employer_repost_count))
+        company_completeness = max(0.0, float(company_completeness))
+
+        perturbations: List[Dict[str, Any]] = []
         
         # 1. Salary Disclosure Perturbation
         if not salary_disclosed:
@@ -86,7 +91,7 @@ class CounterfactualExplainer:
             })
 
         # Cumulative Optimal Remediation
-        total_delta = sum([p["risk_reduction_pct"] for p in perturbations]) / 100.0
+        total_delta = sum(p["risk_reduction_pct"] for p in perturbations) / 100.0
         best_possible_prob = max(0.04, prob - total_delta)
         status_after_fix = "Genuine" if best_possible_prob < 0.35 else ("Suspect" if best_possible_prob < 0.65 else "Ghost")
 
