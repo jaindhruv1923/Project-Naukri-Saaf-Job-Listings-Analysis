@@ -11,20 +11,46 @@ import numpy as np
 import pandas as pd
 
 class AuthenticTreeSHAP:
+    """Calculates tree-based SHAP feature attributions for machine learning models."""
+
     def __init__(self, model, feature_names: list):
+        """
+        Initializes the AuthenticTreeSHAP explainer.
+
+        Args:
+            model: The tree ensemble model object containing trees.
+            feature_names (list): List of feature names corresponding to model inputs.
+        """
         self.model = model
         self.feature_names = feature_names
         self.trees = getattr(model, "trees", [])
         self.base_value_ = 0.0
 
     def fit_baseline(self, X_train: np.ndarray) -> "AuthenticTreeSHAP":
-        """Computes baseline expected value E[f(X)] over background training set."""
+        """
+        Computes baseline expected value E[f(X)] over background training set.
+
+        Args:
+            X_train (np.ndarray): Background training data array of shape (n_samples, n_features).
+
+        Returns:
+            AuthenticTreeSHAP: The fitted explainer instance.
+        """
         preds = self.model.predict_proba(X_train)
         self.base_value_ = float(np.mean(preds))
         return self
 
     def _explain_tree_path(self, x: np.ndarray, node) -> dict:
-        """Traverses a single tree path and computes marginal attribution per split feature."""
+        """
+        Traverses a single tree path and computes marginal attribution per split feature.
+
+        Args:
+            x (np.ndarray): Feature vector for a single sample.
+            node: Current tree node being traversed.
+
+        Returns:
+            dict: Mapping of feature indices to computed attributions along the path.
+        """
         attributions = {feat: 0.0 for feat in range(len(self.feature_names))}
         curr = node
         path_values = [curr.value if curr.is_leaf else 0.5]
@@ -47,7 +73,15 @@ class AuthenticTreeSHAP:
         return attributions
 
     def explain(self, X: np.ndarray) -> pd.DataFrame:
-        """Computes local SHAP values for all rows in X."""
+        """
+        Computes local SHAP values for all rows in X.
+
+        Args:
+            X (np.ndarray): Input samples array of shape (n_samples, n_features).
+
+        Returns:
+            pd.DataFrame: DataFrame containing local SHAP values per feature per sample.
+        """
         n_samples = len(X)
         n_feats = len(self.feature_names)
         shap_matrix = np.zeros((n_samples, n_feats))
@@ -70,7 +104,15 @@ class AuthenticTreeSHAP:
         return df_shap
 
     def get_global_importance(self, shap_df: pd.DataFrame) -> pd.DataFrame:
-        """Calculates global mean absolute SHAP values: sum(|phi_j|) / N."""
+        """
+        Calculates global mean absolute SHAP values: sum(|phi_j|) / N.
+
+        Args:
+            shap_df (pd.DataFrame): DataFrame of local SHAP values returned by explain().
+
+        Returns:
+            pd.DataFrame: DataFrame summarizing global feature importance and percentages.
+        """
         shap_cols = [c for c in shap_df.columns if c.endswith("_shap")]
         mean_abs = shap_df[shap_cols].abs().mean().sort_values(ascending=False)
         
