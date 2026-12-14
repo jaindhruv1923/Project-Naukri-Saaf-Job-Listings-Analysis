@@ -15,6 +15,7 @@ Computes Candidate Opportunity Cost:
 
 import pandas as pd
 import numpy as np
+type_checking = True
 from typing import Dict, Any, List
 
 class RequisitionLifecycleEngine:
@@ -24,8 +25,15 @@ class RequisitionLifecycleEngine:
 
     def classify_lifecycle_stage(self, days_live: float, repost_count: int = 1, is_syndicated: bool = False) -> str:
         """Determines the discrete requisition lifecycle state."""
-        days = float(days_live) if pd.notna(days_live) else 14.0
-        reposts = int(repost_count) if pd.notna(repost_count) else 1
+        try:
+            days = float(days_live) if pd.notna(days_live) else 14.0
+        except (ValueError, TypeError):
+            days = 14.0
+        
+        try:
+            reposts = int(repost_count) if pd.notna(repost_count) else 1
+        except (ValueError, TypeError):
+            reposts = 1
         
         if is_syndicated or days > 120 or (days > 60 and reposts >= 4):
             return "Phantom / Ghost"
@@ -40,9 +48,21 @@ class RequisitionLifecycleEngine:
         """
         Computes wasted candidate hours and economic loss for a single listing.
         """
-        apps = float(applications_count) if pd.notna(applications_count) and applications_count > 0 else 45.0
-        prob = float(ghost_prob) if pd.notna(ghost_prob) else 0.25
-        days = float(days_live) if pd.notna(days_live) else 14.0
+        try:
+            apps = float(applications_count) if pd.notna(applications_count) and float(applications_count) > 0 else 45.0
+        except (ValueError, TypeError):
+            apps = 45.0
+            
+        try:
+            prob = float(ghost_prob) if pd.notna(ghost_prob) else 0.25
+        except (ValueError, TypeError):
+            prob = 0.25
+        prob = max(0.0, min(1.0, prob))
+
+        try:
+            days = float(days_live) if pd.notna(days_live) else 14.0
+        except (ValueError, TypeError):
+            days = 14.0
         
         # Wasted probability weight
         wasted_apps = apps * prob
@@ -66,14 +86,15 @@ class RequisitionLifecycleEngine:
         """
         Computes macroeconomic aggregate waste across the entire dataset.
         """
-        total_listings = len(df)
-        if total_listings == 0:
+        if df is None or not isinstance(df, pd.DataFrame) or df.empty:
             return {}
+            
+        total_listings = len(df)
             
         prob_col = "predicted_ghost_prob" if "predicted_ghost_prob" in df.columns else (
             "calibrated_ghost_prob" if "calibrated_ghost_prob" in df.columns else "ghost_label"
         )
-        probs = df[prob_col].fillna(0.25).values
+        probs = df[prob_col].fillna(0.25).values if prob_col in df.columns else np.full(total_listings, 0.25)
         
         app_col = "applications_count" if "applications_count" in df.columns else None
         if app_col and df[app_col].notna().sum() > 50:
