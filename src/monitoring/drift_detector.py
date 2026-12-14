@@ -11,7 +11,8 @@ import os
 import json
 import numpy as np
 import pandas as pd
-from typing import Dict, Any, List
+from typing import Dict, Any
+
 
 def calculate_psi(baseline: np.ndarray, target: np.ndarray, n_bins: int = 10, epsilon: float = 1e-4) -> float:
     """
@@ -51,9 +52,10 @@ def calculate_psi(baseline: np.ndarray, target: np.ndarray, n_bins: int = 10, ep
     psi_val = np.sum((p_targ - p_base) * np.log(p_targ / p_base))
     return round(float(psi_val), 4)
 
+
 def calculate_categorical_psi(base_series: pd.Series, targ_series: pd.Series, epsilon: float = 1e-4) -> float:
     """Computes PSI for discrete/categorical variables."""
-    categories = list(set(base_series.dropna().unique()).union(set(targ_series.dropna().unique())))
+    categories = set(base_series.dropna()).union(targ_series.dropna())
     if not categories:
         return 0.0
         
@@ -68,6 +70,16 @@ def calculate_categorical_psi(base_series: pd.Series, targ_series: pd.Series, ep
     
     psi_val = np.sum((p_targ - p_base) * np.log(p_targ / p_base))
     return round(float(psi_val), 4)
+
+
+def _get_feature_status(psi_val: float) -> str:
+    """Helper to classify feature drift status based on PSI threshold."""
+    if psi_val >= 0.25:
+        return "DRIFT"
+    if psi_val >= 0.10:
+        return "MODERATE"
+    return "STABLE"
+
 
 def run_drift_monitoring(baseline_df: pd.DataFrame, incoming_df: pd.DataFrame) -> Dict[str, Any]:
     """
@@ -98,7 +110,7 @@ def run_drift_monitoring(baseline_df: pd.DataFrame, incoming_df: pd.DataFrame) -
             report["features"][c] = {
                 "type": "continuous",
                 "psi": psi_val,
-                "status": "DRIFT" if psi_val >= 0.25 else ("MODERATE" if psi_val >= 0.10 else "STABLE")
+                "status": _get_feature_status(psi_val)
             }
             
     # 3. Categorical Features
@@ -109,7 +121,7 @@ def run_drift_monitoring(baseline_df: pd.DataFrame, incoming_df: pd.DataFrame) -
             report["features"][c] = {
                 "type": "categorical",
                 "psi": psi_val,
-                "status": "DRIFT" if psi_val >= 0.25 else ("MODERATE" if psi_val >= 0.10 else "STABLE")
+                "status": _get_feature_status(psi_val)
             }
             
     # Check if any feature tripped >= 0.25
@@ -124,6 +136,7 @@ def run_drift_monitoring(baseline_df: pd.DataFrame, incoming_df: pd.DataFrame) -
         report["overall_alert"] = "GREEN (Production Distributions Stable)"
         
     return report
+
 
 if __name__ == "__main__":
     print("=" * 80)
