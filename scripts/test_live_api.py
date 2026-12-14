@@ -86,20 +86,16 @@ def test_via_testclient():
 
     all_passed = True
     for method, path, body in tests:
-        if method == "GET":
-            res = client.get(path)
-        else:
-            res = client.post(path, json=body)
-        
-        status = res.status_code
+        response = client.get(path) if method == "GET" else client.post(path, json=body)
+        status = response.status_code
         is_ok = 200 <= status < 300
         icon = "[PASS]" if is_ok else "[FAIL]"
         print(f"  {icon} {method:4s} {path:32s} -> Status: {status}")
         if not is_ok:
             all_passed = False
-            print(f"         Error: {res.text[:200]}")
+            print(f"         Error: {response.text[:200]}")
         else:
-            data = res.json()
+            data = response.json()
             if isinstance(data, dict):
                 sample_keys = list(data.keys())[:4]
                 print(f"         Response keys: {sample_keys}")
