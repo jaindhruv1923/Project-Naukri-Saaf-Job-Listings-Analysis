@@ -81,9 +81,10 @@ class RecruitmentSyndicationGraph:
                 self.centrality_scores = {n: 1.0 / len(self.G) for n in self.G.nodes()}
                 
         # 5. Community Detection for Ghost Rings
-        # Extract employer-employer subgraph
+        # Extract employer-employer subgraph using set lookup for O(1) membership test
         employer_nodes = [n for n, d in self.G.nodes(data=True) if d.get("type") == "employer"]
-        subgraph = self.G.subgraph(employer_nodes)
+        emp_set = set(employer_nodes)
+        subgraph = self.G.subgraph(emp_set)
         
         if len(subgraph) > 0 and subgraph.number_of_edges() > 0:
             try:
