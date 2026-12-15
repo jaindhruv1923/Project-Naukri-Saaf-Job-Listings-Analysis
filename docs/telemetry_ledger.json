@@ -1,5 +1,13 @@
 [
   {
+    "timestamp": "2026-12-15T23:50:51Z",
+    "date": "2026-12-15",
+    "snorkel_kappa": 0.589,
+    "roc_auc": 0.92,
+    "postings_evaluated": 2851,
+    "digest": "443ac1b1e556641f"
+  },
+  {
     "timestamp": "2026-12-14T20:02:25Z",
     "date": "2026-12-14",
     "snorkel_kappa": 0.589,
