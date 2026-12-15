@@ -74,7 +74,7 @@ All metrics reported below were computed from executable code. Every figure is t
 | *Baseline: Legacy Single Rule* | — | 0.4536 | 0.5000 | 0.4151 | 0.7056 | 0.2545 |
 
 ### 2. Cross-Validation Performance (5-Fold GroupKFold by Company)
-*Grouped strictly across 1,231 unique employers (unseen companies in validation folds):*
+*Grouped strictly across 1,231 unique employers (unseen companies in validation folds). Caution: the target here is the rule-made weak label, and the models see features the rules also read, so these near-perfect scores show that the models can reproduce the rules, not that they find real ghost jobs. Do not read them as accuracy.*
 
 | Model Architecture | Out-of-Fold ROC-AUC | F1 Score | Precision | Recall | Accuracy |
 |---|:---:|:---:|:---:|:---:|:---:|
@@ -106,7 +106,7 @@ flowchart TD
     end
 
     subgraph Supervision ["2. Weak Supervision Engine"]
-        Pandera --> Gold["180 Gold Standard Listings (Untouched Holdout)"]
+        Pandera --> Gold["180-listing check set (rule-labelled holdout)"]
         Pandera --> LFs["10 Domain Labeling Functions"]
         LFs --> Snorkel["Snorkel Generative Model (Likelihood Ratio EM)"]
         Snorkel --> PseudoLabels["Probabilistic Training Labels (2,671 rows)"]
@@ -154,7 +154,7 @@ Standard fraud projects rely on circular pseudo-labels (e.g. `if days_live > 60:
   - `LF_portal_baseline`: Historical portal baseline risk prior.
   - `LF_senior_low_comp`: Senior title with entry-level compensation.
 - **Coverage**: **94.1% of all listings** (2,684 / 2,851) received at least one LF vote.
-- **Snorkel Generative Model**: Uses class-conditional likelihood ratio EM to infer accuracies without ground truth. On the 180 Gold Standard set, it achieved **Cohen's $\kappa$ = 0.5890** and **ROC-AUC = 0.9424** vs. 0.2545 for the legacy rule.
+- **Snorkel Generative Model**: Uses class-conditional likelihood ratio EM to infer accuracies without ground truth. On the 180-listing check set (labelled by a second set of rules, not by people), it reached **Cohen's $\kappa$ = 0.5890** and **ROC-AUC = 0.9424** vs. 0.2545 for the legacy rule.
 
 ---
 

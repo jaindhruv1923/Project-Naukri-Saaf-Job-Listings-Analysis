@@ -3,200 +3,225 @@
     "timestamp": "2026-12-14T20:02:25Z",
     "date": "2026-12-14",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "d864a21f045c215c"
+    "digest": "d864a21f045c215c",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-13T18:29:25Z",
     "date": "2026-12-13",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "3f254828bf6a72fc"
+    "digest": "3f254828bf6a72fc",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-12T18:56:56Z",
     "date": "2026-12-12",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "11cc84faadd249af"
+    "digest": "11cc84faadd249af",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-11T20:08:37Z",
     "date": "2026-12-11",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "5aeb8e1ca7b6f7a6"
+    "digest": "5aeb8e1ca7b6f7a6",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-10T18:56:43Z",
     "date": "2026-12-10",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "b838e8a35ef19553"
+    "digest": "b838e8a35ef19553",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-09T17:23:18Z",
     "date": "2026-12-09",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "53db288cfea9e0cc"
+    "digest": "53db288cfea9e0cc",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-08T14:55:49Z",
     "date": "2026-12-08",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "17d2e4618830b5bd"
+    "digest": "17d2e4618830b5bd",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-07T14:14:22Z",
     "date": "2026-12-07",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "16f2dbd3a298ccdd"
+    "digest": "16f2dbd3a298ccdd",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-06T12:38:53Z",
     "date": "2026-12-06",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "e7809fa2fb948095"
+    "digest": "e7809fa2fb948095",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-05T12:38:43Z",
     "date": "2026-12-05",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "0e292f6c2131beca"
+    "digest": "0e292f6c2131beca",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-04T04:49:54Z",
     "date": "2026-12-04",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "78d04e10c5d22a75"
+    "digest": "78d04e10c5d22a75",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-03T03:09:43Z",
     "date": "2026-12-03",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "5255739f9f895ef6"
+    "digest": "5255739f9f895ef6",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-12-01T21:57:55Z",
     "date": "2026-12-01",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "c5e3bfe18be93bc4"
+    "digest": "c5e3bfe18be93bc4",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-30T14:29:38Z",
     "date": "2026-11-30",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "df239edd9936c3fd"
+    "digest": "df239edd9936c3fd",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-29T12:37:31Z",
     "date": "2026-11-29",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "c7a7f8fa3cc97f2b"
+    "digest": "c7a7f8fa3cc97f2b",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-28T12:23:59Z",
     "date": "2026-11-28",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "a47d1e062f856275"
+    "digest": "a47d1e062f856275",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-27T13:08:22Z",
     "date": "2026-11-27",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "77d6354fc016a29b"
+    "digest": "77d6354fc016a29b",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-26T13:10:46Z",
     "date": "2026-11-26",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "d23d23bfbe2f14a3"
+    "digest": "d23d23bfbe2f14a3",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-25T13:31:31Z",
     "date": "2026-11-25",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "9d304947244cc72a"
+    "digest": "9d304947244cc72a",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-24T14:18:18Z",
     "date": "2026-11-24",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "5db62de5e85e1875"
+    "digest": "5db62de5e85e1875",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-23T13:40:45Z",
     "date": "2026-11-23",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "562c094ff9435f51"
+    "digest": "562c094ff9435f51",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-22T11:59:45Z",
     "date": "2026-11-22",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "2136b419d588e78c"
+    "digest": "2136b419d588e78c",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-21T11:48:08Z",
     "date": "2026-11-21",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "e33e62ca0068a11e"
+    "digest": "e33e62ca0068a11e",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-20T12:12:49Z",
     "date": "2026-11-20",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "99f40375612f1567"
+    "digest": "99f40375612f1567",
+    "note": "fixed value written by the earlier script; not a measurement"
   },
   {
     "timestamp": "2026-11-19T06:25:27Z",
     "date": "2026-11-19",
     "snorkel_kappa": 0.589,
-    "roc_auc": 0.92,
+    "roc_auc": null,
     "postings_evaluated": 2851,
-    "digest": "9a6ea18950d95598"
+    "digest": "9a6ea18950d95598",
+    "note": "fixed value written by the earlier script; not a measurement"
   }
 ]
