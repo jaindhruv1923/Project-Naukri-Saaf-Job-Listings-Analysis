@@ -8,5 +8,5 @@ import subprocess
 
 if __name__ == "__main__":
     script_path = os.path.join(os.path.dirname(__file__), "scripts", "test_live_api.py")
-    result = subprocess.run([sys.executable, script_path] + sys.argv[1:])
+    result = subprocess.run([sys.executable, script_path, *sys.argv[1:]])
     sys.exit(result.returncode)

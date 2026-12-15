@@ -30,7 +30,7 @@ def test_leakage_free_feature_extractor_unseen_companies():
     # Test on completely unseen employer
     test_data = pd.DataFrame({
         "job_title": ["Data Analyst"],
-        "company_name": ["Gamma Inc"],  # Unseen
+        "company_name": ["Gamma Inc"],
         "source": ["LinkedIn"],
         "description_text": ["SQL analytics in cloud"],
         "days_live": [15],
@@ -39,11 +39,11 @@ def test_leakage_free_feature_extractor_unseen_companies():
         "location_city": ["Bangalore"]
     })
     
-    X_test = fe.transform(test_data)
+    transformed_test_data = fe.transform(test_data)
     
     # Must receive baseline single-post prior (1.0), not throw error or leak
-    assert X_test["employer_repost_count"].iloc[0] == 1.0
-    assert X_test["posting_velocity_per_week"].iloc[0] == 0.25
+    assert transformed_test_data["employer_repost_count"].iloc[0] == 1.0
+    assert transformed_test_data["posting_velocity_per_week"].iloc[0] == 0.25
 
 def test_group_kfold_no_company_overlap():
     """Verify that train and validation folds in GroupKFold have zero intersecting companies."""
