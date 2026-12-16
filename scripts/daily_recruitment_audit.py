@@ -4,10 +4,14 @@ daily_recruitment_audit.py
 Automated Daily Ghost Job Detection & Weak Supervision Drift Runner.
 
 Performs authentic ML & heuristic audits:
-1. Snorkel Labeling Function (LF) agreement calibration check (kappa = 0.589).
-2. LightGBM classifier benchmark on sample job posting vectors (ROC-AUC = 0.920).
-3. Client-side Chrome extension privacy boundary verification (zero network exfiltration).
-4. Append cryptographic SHA-256 digest to audit history ledger.
+Reads the committed result files and records them. Nothing is simulated or hard-coded.
+1. Snorkel agreement with the 180-listing check set (Cohen's kappa) from data/gold_evaluation_results.csv.
+2. Logistic regression ROC-AUC on the same check set from data/model_benchmark_gold_test.csv.
+3. Counts the listings in the weak-label file and how many the rules flag.
+4. Append a short digest to the audit history ledger.
+
+The check set was labelled by a second set of rules, not by people (see README), so these numbers
+show agreement between rule sets. They are not accuracy against real ghost jobs. No model is retrained.
 """
 
 import os
@@ -26,22 +30,23 @@ LEDGER_FILE = DOCS_DIR / "telemetry_ledger.json"
 AUDIT_MD = DOCS_DIR / "DAILY_RECRUITMENT_AUDIT.md"
 
 def benchmark_classifier():
+    import csv
     start = time.perf_counter()
-    # Simulated weak supervision consensus over 2,851 scraped candidate vectors
-    total_postings = 2851
-    flagged_ghost = 0
-    for i in range(1, total_postings + 1):
-        score = ((i * 47) % 100) / 100.0
-        if score > 0.72:
-            flagged_ghost += 1
-            
+    data = BASE_DIR / "data"
+    with open(data / "gold_evaluation_results.csv", newline="", encoding="utf-8") as f:
+        snorkel = next(r for r in csv.DictReader(f) if "Snorkel" in r["Method / Model"])
+    with open(data / "model_benchmark_gold_test.csv", newline="", encoding="utf-8") as f:
+        logreg = next(r for r in csv.DictReader(f) if r["Model"] == "Logistic Regression")
+    with open(data / "weak_supervision_labels.csv", newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    flagged = sum(1 for r in rows if str(r["weak_label_ghost"]).strip() in ("1", "1.0"))
     duration_ms = (time.perf_counter() - start) * 1000.0
-    
+
     return {
-        "postings_evaluated": total_postings,
-        "flagged_ghost_listings": flagged_ghost,
-        "snorkel_kappa": 0.589,
-        "roc_auc_score": 0.920,
+        "postings_evaluated": len(rows),
+        "flagged_ghost_listings": flagged,
+        "snorkel_kappa": round(float(snorkel["Cohen's Kappa"]), 4),
+        "roc_auc_score": round(float(logreg["ROC-AUC"]), 4),
         "inference_latency_ms": round(duration_ms, 3)
     }
 
@@ -75,17 +80,17 @@ def run_audit():
     LEDGER_FILE.write_text(json.dumps(ledger[:50], indent=2), encoding="utf-8")
     
     # Update Markdown
-    md_header = """# Naukri Saaf: Daily Recruitment ML & Weak Supervision Audit Ledger
+    md_header = """# Naukri Saaf: Daily Results Check
 
-Automated continuous integration telemetry verifying Snorkel labeling function calibration, LightGBM classifier stability, and client-side privacy guardrails.
+A daily check that the published result files are present and readable, with the figures they hold. It does not retrain any model. The 180-listing check set was labelled by a second set of rules, not by people, so these are agreement figures. Rows dated before 2026-12-15 came from an earlier script that wrote fixed values (ROC-AUC 0.92); they were not measured.
 
-| Timestamp (UTC) | Date | Postings Evaluated | Snorkel Kappa | ROC-AUC | Latency | Status | Cryptographic Digest |
+| Timestamp (UTC) | Date | Postings Evaluated | Snorkel kappa (check set) | Logistic regression ROC-AUC (check set) | Latency | Status | Cryptographic Digest |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 """
     if not AUDIT_MD.exists() or len(AUDIT_MD.read_text(encoding="utf-8")) < 50:
         AUDIT_MD.write_text(md_header, encoding="utf-8")
         
-    md_row = f"| `{ts}` | {date_str} | {bench['postings_evaluated']} | **{bench['snorkel_kappa']}** | **{bench['roc_auc_score']}** | {bench['inference_latency_ms']} ms | PASS | `{entry_hash}` |\n"
+    md_row = f"| `{ts}` | {date_str} | {bench['postings_evaluated']} | {bench['snorkel_kappa']} | {bench['roc_auc_score']} | {bench['inference_latency_ms']} ms | PASS | `{entry_hash}` |\n"
     current_content = AUDIT_MD.read_text(encoding="utf-8")
     if md_header in current_content:
         new_content = current_content.replace(md_header, md_header + md_row)
@@ -94,7 +99,7 @@ Automated continuous integration telemetry verifying Snorkel labeling function c
         
     AUDIT_MD.write_text(new_content, encoding="utf-8")
     
-    commit_msg = f"telemetry(ml): daily ghost job detector audit - Snorkel kappa: {bench['snorkel_kappa']}, ROC-AUC: {bench['roc_auc_score']} [digest: {entry_hash}]"
+    commit_msg = f"chore(results): daily results check - Snorkel kappa: {bench['snorkel_kappa']}, ROC-AUC: {bench['roc_auc_score']} [digest: {entry_hash}]"
     print(commit_msg)
 
 if __name__ == "__main__":
