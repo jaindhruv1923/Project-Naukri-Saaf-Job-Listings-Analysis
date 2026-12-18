@@ -9,16 +9,16 @@ from src.api.main import app
 client = TestClient(app)
 
 def test_health_endpoint():
-    resp = client.get("/health")
-    assert resp.status_code == 200
-    data = resp.json()
+    response = client.get("/health")
+    assert response.status_code == 200
+    data = response.json()
     assert data["status"] == "healthy"
     assert data["version"] == "4.0.0"
 
 def test_model_info_endpoint():
-    resp = client.get("/api/v1/model-info")
-    assert resp.status_code == 200
-    data = resp.json()
+    response = client.get("/api/v1/model-info")
+    assert response.status_code == 200
+    data = response.json()
     assert "calibration_method" in data
     assert "training_data_size" in data
 
@@ -34,9 +34,9 @@ def test_score_single_listing():
         "salary_max": 2800000.0,
         "location_city": "Bangalore"
     }
-    resp = client.post("/api/v1/score", json=payload)
-    assert resp.status_code == 200
-    data = resp.json()
+    response = client.post("/api/v1/score", json=payload)
+    assert response.status_code == 200
+    data = response.json()
     assert "calibrated_ghost_prob" in data
     assert 0.0 <= data["calibrated_ghost_prob"] <= 1.0
     assert data["risk_status"] in ["Genuine", "Suspect", "Ghost"]
@@ -62,9 +62,9 @@ def test_score_batch_listings():
             "days_live": 120.0
         }
     ]
-    resp = client.post("/api/v1/score/batch", json=jobs)
-    assert resp.status_code == 200
-    data = resp.json()
+    response = client.post("/api/v1/score/batch", json=jobs)
+    assert response.status_code == 200
+    data = response.json()
     assert len(data) == 2
     assert data[0]["listing_id"] == "job_a"
     assert data[1]["listing_id"] == "job_b"

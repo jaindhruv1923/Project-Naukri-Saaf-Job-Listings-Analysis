@@ -1,9 +1,25 @@
-"""
-generate_blind_sheet.py
-Generates a clean, blind labeling sheet of 80 stratified job postings for human verification.
-Includes ONLY: id, platform, company, title, location, listing_url, and blank columns:
-on_company_careers_page, still_live, duplicate_or_reposted, label, notes.
-Saves sampling metadata strictly to a private JSON file.
+"""Generate a blind labeling sheet for job postings verification.
+
+This script processes scraped job datasets across Glassdoor, Indeed, and
+LinkedIn, maps their respective listing URLs, filters for valid URLs, and
+samples 80 postings stratified by platform and age (days live). It outputs
+a CSV for human annotation with blank verification fields and a private JSON
+file containing sampling strata metadata.
+
+Input Files:
+    - 01_Datasets_Raw_Scrapes/naukri_saaf_v3_dataset.csv
+    - 01_Datasets_Raw_Scrapes/dataset_glassdoor-jobs-scraper-remove-duplicate-jobs_2026-07-07_06-52-49-521.csv
+    - 01_Datasets_Raw_Scrapes/dataset_indeed-job-scraper_2026-07-07_06-48-09-041.csv
+    - 01_Datasets_Raw_Scrapes/dataset_linkedin-job-scraper_2026-07-07_06-26-12-651.csv
+
+Output Files:
+    - data/BLIND_LABELING_SHEET_80.csv: Clean sheet for human review.
+    - data/blind_sampling_strata_private.json: Metadata on sampled strata.
+
+Edge Cases Handled:
+    - Listings lacking valid listing URLs (non-HTTP) are excluded from sampling.
+    - If a stratum has fewer postings than required, remaining quota is filled by random sampling.
+    - Missing days_live values default to 14 days during stratification.
 """
 
 import json

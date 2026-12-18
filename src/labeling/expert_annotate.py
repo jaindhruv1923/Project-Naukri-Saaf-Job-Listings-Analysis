@@ -25,13 +25,24 @@ KNOWN_TRUSTED_ENTERPRISES = {
 }
 
 def annotate_row(row):
-    title = str(row.get("job_title", "")).lower()
-    company = str(row.get("company_name", "")).lower()
-    desc = str(row.get("full_description", ""))
+    title = "" if pd.isna(row.get("job_title")) else str(row.get("job_title")).lower()
+    company = "" if pd.isna(row.get("company_name")) else str(row.get("company_name")).lower()
+    desc = "" if pd.isna(row.get("full_description")) else str(row.get("full_description"))
     desc_lower = desc.lower()
-    days = row.get("days_live", 0)
-    reposts = row.get("repost_count", 1)
-    sal_disc = row.get("salary_disclosed", "No") == "Yes"
+
+    days_val = row.get("days_live", 0)
+    try:
+        days = 0.0 if pd.isna(days_val) else float(days_val)
+    except (ValueError, TypeError):
+        days = 0.0
+
+    reposts_val = row.get("repost_count", 1)
+    try:
+        reposts = 1.0 if pd.isna(reposts_val) else float(reposts_val)
+    except (ValueError, TypeError):
+        reposts = 1.0
+
+    sal_disc = str(row.get("salary_disclosed", "No")).strip().lower() in ("yes", "true", "1")
     
     words = len(desc.split())
     red_flags = []
@@ -160,11 +171,12 @@ def run_expert_annotation():
     print(df["gold_label"].value_counts().rename({1: "Ghost (1)", 0: "Genuine (0)"}))
     print("\nConfidence Breakdown:")
     print(df["confidence"].value_counts())
-    print("\nSample Annotated Row:")
-    sample = df.iloc[0]
-    print(f"Listing: {sample['company_name']} - {sample['job_title']}")
-    print(f"Verdict: {sample['gold_label']} ({sample['confidence']})")
-    print(f"Notes  : {sample['annotator_notes']}")
+    if not df.empty:
+        print("\nSample Annotated Row:")
+        sample = df.iloc[0]
+        print(f"Listing: {sample['company_name']} - {sample['job_title']}")
+        print(f"Verdict: {sample['gold_label']} ({sample['confidence']})")
+        print(f"Notes  : {sample['annotator_notes']}")
     return df
 
 if __name__ == "__main__":
