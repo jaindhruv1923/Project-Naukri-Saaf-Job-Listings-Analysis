@@ -20,10 +20,10 @@ GHOST = 1
 EMAIL_REGEX = re.compile(r"\b[a-zA-Z0-9._%+-]+@(gmail|yahoo|hotmail|outlook|rediffmail)\.[a-zA-Z]{2,}\b", re.IGNORECASE)
 WHATSAPP_REGEX = re.compile(r"(whatsapp|call\s*hr|contact\s*hr|\+91[\-\s]?[6-9]\d{9})", re.IGNORECASE)
 
-URGENCY_TERMS = [
+URGENCY_TERMS = (
     "immediate joiner", "immediate joining", "urgently hiring", "urgent requirement",
     "walk-in", "walk in", "limited seats", "fast hire", "instant hire", "spot offer"
-]
+)
 
 def lf_extreme_staleness(row) -> int:
     """Flag listings that have sat live for over 90 days without closure."""
@@ -43,9 +43,11 @@ def lf_fresh_active_posting(row) -> int:
 
 def lf_contact_bypass(row) -> int:
     """Flag direct personal email or WhatsApp phone dump bypassing official ATS."""
-    desc = str(row.get("description_text", ""))
-    if EMAIL_REGEX.search(desc) or WHATSAPP_REGEX.search(desc):
-        return GHOST
+    desc = row.get("description_text")
+    if pd.notna(desc):
+        desc_str = str(desc)
+        if EMAIL_REGEX.search(desc_str) or WHATSAPP_REGEX.search(desc_str):
+            return GHOST
     return ABSTAIN
 
 def lf_transparent_compensation(row) -> int:
@@ -93,10 +95,12 @@ def lf_detailed_verified_enterprise(row) -> int:
 
 def lf_high_urgency_pressure(row) -> int:
     """Flag high-pressure scam/urgent hiring vocabulary."""
-    desc = str(row.get("description_text", "")).lower()
-    matches = sum(1 for term in URGENCY_TERMS if term in desc)
-    if matches >= 2:
-        return GHOST
+    desc = row.get("description_text")
+    if pd.notna(desc):
+        desc_lower = str(desc).lower()
+        matches = sum(1 for term in URGENCY_TERMS if term in desc_lower)
+        if matches >= 2:
+            return GHOST
     return ABSTAIN
 
 def lf_high_applicant_momentum(row) -> int:
