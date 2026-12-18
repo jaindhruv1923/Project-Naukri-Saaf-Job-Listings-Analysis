@@ -41,8 +41,8 @@ def test_syndication_graph_construction():
         {"company_name": "Company Beta", "location_city": "Bangalore", "job_category": "Tech"},
         {"company_name": "Company Gamma", "location_city": "Mumbai", "job_category": "Sales"}
     ])
-    G = syndication_graph.build_from_dataframe(mock_df)
-    assert G.number_of_nodes() >= 3
+    graph_obj = syndication_graph.build_from_dataframe(mock_df)
+    assert graph_obj.number_of_nodes() >= 3
     summary = syndication_graph.get_syndication_summary()
     assert "employer_nodes_count" in summary
     nodes, edges = syndication_graph.get_network_plot_data(max_nodes=10)
@@ -201,4 +201,3 @@ def test_candidate_defense_api_endpoints():
     })
     assert r_play.status_code == 200
     assert len(r_play.json()["screening_questions"]) == 5
-
