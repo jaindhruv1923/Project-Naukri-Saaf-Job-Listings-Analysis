@@ -35,6 +35,9 @@ def run_weak_supervision(
     print("  NAUKRI SAAF — PROGRAMMATIC WEAK SUPERVISION PIPELINE (SNORKEL PARADIGM)")
     print("=" * 75)
     
+    if not os.path.exists(dataset_path):
+        raise FileNotFoundError(f"Input dataset file not found: {dataset_path}")
+
     df = pd.read_csv(dataset_path)
     print(f"Loaded {len(df):,} listings from {dataset_path}")
     
@@ -77,7 +80,9 @@ def run_weak_supervision(
         "lf_active_count": (L != ABSTAIN).sum(axis=1)
     })
     
-    os.makedirs(os.path.dirname(output_labels_path), exist_ok=True)
+    out_dir = os.path.dirname(output_labels_path)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     out_df.to_csv(output_labels_path, index=False)
     print(f"\n[Step 3/4] Saved calibrated weak labels to: {output_labels_path}")
     print(f"Generative Model Ghost Rate: {gen_labels.mean()*100:.1f}% ({gen_labels.sum():,} flagged)")
@@ -87,9 +92,13 @@ def run_weak_supervision(
     print("\n[Step 4/4] Checking Human-Annotated Gold Set Status...")
     if not os.path.exists(gold_sheet_path):
         print(f"  Gold sheet not found at {gold_sheet_path}. Run sample_gold_set.py first.")
-        return
+        return summary_df, out_df, None
         
     gold_df = pd.read_csv(gold_sheet_path)
+    if "gold_label" not in gold_df.columns or "listing_id" not in gold_df.columns:
+        print(f"  Gold sheet at {gold_sheet_path} missing required columns ('gold_label', 'listing_id').")
+        return summary_df, out_df, None
+
     # Check non-empty annotations
     annotated = gold_df["gold_label"].astype(str).str.strip()
     valid_mask = annotated.isin(["0", "1", "0.0", "1.0"])
