@@ -46,16 +46,14 @@ class SafeAlternativeRecommender:
         Finds top-k verified genuine alternative listings with matching titles/skills.
         """
         corpus = self._get_corpus()
-        if len(corpus) == 0:
+        if corpus.empty:
             return []
 
         # Filter strictly for Genuine active listings
         status_col = "ghost_status" if "ghost_status" in corpus.columns else None
-        prob_col = "predicted_ghost_prob" if "predicted_ghost_prob" in corpus.columns else (
-            "calibrated_ghost_prob" if "calibrated_ghost_prob" in corpus.columns else None
-        )
+        prob_col = next((c for c in ["predicted_ghost_prob", "calibrated_ghost_prob"] if c in corpus.columns), None)
 
-        candidates = corpus.copy()
+        candidates = corpus
         if status_col:
             candidates = candidates[candidates[status_col] == "Genuine"]
         elif prob_col:
@@ -63,11 +61,12 @@ class SafeAlternativeRecommender:
 
         # Exclude the exact same employer
         if target_company:
+            target_company_clean = target_company.lower().strip()
             candidates = candidates[
-                candidates["company_name"].astype(str).str.lower().str.strip() != target_company.lower().strip()
+                candidates["company_name"].astype(str).str.lower().str.strip() != target_company_clean
             ]
 
-        if len(candidates) == 0:
+        if candidates.empty:
             return []
 
         # Tokenize target title
@@ -87,7 +86,9 @@ class SafeAlternativeRecommender:
             loc_boost = 0.20 if city_lower and city_lower in str(row.get("location_city", "")).lower() else 0.0
 
             # Transparency boost
-            sal_boost = 0.15 if row.get("salary_min") and not pd.isna(row.get("salary_min")) else 0.0
+            sal_min = row.get("salary_min")
+            sal_max = row.get("salary_max")
+            sal_boost = 0.15 if sal_min and pd.notna(sal_min) else 0.0
             fresh_boost = 0.15 if float(row.get("days_live", 20)) <= 14 else 0.0
 
             total_score = title_score + loc_boost + sal_boost + fresh_boost
@@ -100,8 +101,8 @@ class SafeAlternativeRecommender:
                     "location_city": str(row.get("location_city", "Bangalore")),
                     "source": str(row.get("source", "LinkedIn")),
                     "days_live": float(row.get("days_live", 7.0)),
-                    "salary_min": float(row.get("salary_min")) if pd.notna(row.get("salary_min")) else None,
-                    "salary_max": float(row.get("salary_max")) if pd.notna(row.get("salary_max")) else None,
+                    "salary_min": float(sal_min) if pd.notna(sal_min) else None,
+                    "salary_max": float(sal_max) if pd.notna(sal_max) else None,
                     "ghost_prob": float(row.get(prob_col, 0.12)) if prob_col else 0.10,
                     "relevance_score": round(float(total_score), 3)
                 })
