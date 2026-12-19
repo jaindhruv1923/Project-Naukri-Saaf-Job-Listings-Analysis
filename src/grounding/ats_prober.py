@@ -54,18 +54,23 @@ class ATSProber:
 
     def _normalize_slug(self, company_name: str) -> str:
         """Sanitizes company name to standard ATS slug."""
+        if not company_name or not isinstance(company_name, str):
+            return ""
         clean = re.sub(r"[^\w\s-]", "", company_name.lower())
         clean = re.sub(r"[\s_]+", "-", clean).strip("-")
         # Remove common corporate suffixes
         clean = re.sub(r"-(ltd|limited|inc|corp|technologies|solutions|pvt|private)$", "", clean)
         return clean
 
-    def probe_company(self, company_name: str, job_title: str = "") -> Dict[str, Any]:
+    def probe_company(self, company_name: str, job_title: Optional[str] = "") -> Dict[str, Any]:
         """
         Executes external grounding check for a company and optional job title.
         Returns reachability, detected ATS, verified req status, and grounding score.
         """
-        if not company_name or str(company_name).lower() in ("unknown", "nan", "none", ""):
+        if job_title is None or not isinstance(job_title, str):
+            job_title = ""
+
+        if not company_name or not isinstance(company_name, str) or company_name.strip().lower() in ("unknown", "nan", "none", ""):
             return {
                 "company_name": company_name,
                 "ats_provider": "Unknown",
