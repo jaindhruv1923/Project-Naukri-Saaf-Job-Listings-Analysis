@@ -54,16 +54,17 @@ def compute_metrics(y_true: np.ndarray, y_prob: np.ndarray, threshold: float = 0
         "Accuracy": round(float(acc), 4)
     }
 
-def run_group_kfold(df_train: pd.DataFrame, y_train: np.ndarray, n_splits: int = 5, seed: int = 42):
+def run_group_kfold(df_train: pd.DataFrame, y_train: np.ndarray = None, n_splits: int = 5, seed: int = 42):
     """Groups folds strictly by company_name so companies in test folds are unseen in train folds."""
+    comp_series = df_train["company_name"].astype(str).str.lower().str.strip()
+    companies = comp_series.unique()
+    
     rng = np.random.RandomState(seed)
-    companies = np.array(df_train["company_name"].astype(str).str.lower().str.strip().unique())
     rng.shuffle(companies)
     
     splits = np.array_split(companies, n_splits)
     folds = []
     
-    comp_series = df_train["company_name"].astype(str).str.lower().str.strip()
     for fold_comps in splits:
         val_mask = comp_series.isin(set(fold_comps)).values
         train_idx = np.where(~val_mask)[0]
@@ -115,10 +116,10 @@ def run_pipeline():
     
     oof_predictions = {name: np.zeros(len(train_df)) for name in models}
     
-    for fold_num, (tr_idx, val_idx) in enumerate(folds, start=1):
+    for tr_idx, val_idx in folds:
         fold_train = train_df.iloc[tr_idx]
         fold_val = train_df.iloc[val_idx]
-        y_tr, y_val = y_train[tr_idx], y_train[val_idx]
+        y_tr = y_train[tr_idx]
         
         # Fit feature extractor strictly on train fold
         fe = LeakageFreeFeatureExtractor()
@@ -135,7 +136,7 @@ def run_pipeline():
             
     # Stacking OOF
     stacking_oof = np.zeros(len(train_df))
-    for fold_num, (tr_idx, val_idx) in enumerate(folds, start=1):
+    for tr_idx, val_idx in folds:
         S_tr = np.column_stack([oof_predictions[m][tr_idx] for m in models])
         S_val = np.column_stack([oof_predictions[m][val_idx] for m in models])
         meta_lr = NumPyLogisticRegression(lr=0.08, max_iter=250, l2_reg=0.2)
