@@ -13,9 +13,9 @@ import time
 from typing import Dict, Any
 
 class LocalExperimentTracker:
-    def __init__(self, experiment_name: str = "naukri_saaf_ghost_detection", tracking_dir: str = "outputs/experiments"):
-        self.experiment_name = experiment_name
-        self.tracking_dir = tracking_dir
+    def __init__(self, experiment_name: str = "naukri_saaf_ghost_detection", tracking_dir: str = "outputs/experiments") -> None:
+        self.experiment_name: str = experiment_name
+        self.tracking_dir: str = tracking_dir
         os.makedirs(self.tracking_dir, exist_ok=True)
 
     @staticmethod

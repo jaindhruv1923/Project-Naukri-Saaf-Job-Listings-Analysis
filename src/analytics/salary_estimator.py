@@ -57,6 +57,10 @@ class SalaryFairPayEstimator:
         title_lower = job_title.lower() if job_title else ""
         city_lower = city.lower() if city else "bangalore"
 
+        # Ensure years_exp is non-negative and valid
+        if years_exp is None or years_exp < 0:
+            years_exp = 3.5
+
         # Determine base median from matching role keywords
         base_sal = 1100000.0  # default tech baseline
         matched_role = "General Technology"
