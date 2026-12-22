@@ -17,55 +17,55 @@ from src.agent.tools import (
 )
 
 class ListingVerificationAgent:
-    def __init__(self, agent_name: str = "Naukri Saaf Forensic Agent v4"):
-        self.agent_name = agent_name
+    def __init__(self, agent_name: str = "Naukri Saaf Forensic Agent v4") -> None:
+        self.agent_name: str = agent_name
 
     def investigate(self, listing: Dict[str, Any]) -> Dict[str, Any]:
         """
         Executes multi-tool investigation and synthesizes evidence into a verdict.
         """
-        title = listing.get("job_title", listing.get("title", "Unknown Role"))
-        company = listing.get("company_name", "Unknown Employer")
-        desc = listing.get("description_text", "")
-        days_live = float(listing.get("days_live", 14.0))
-        sal_min = listing.get("salary_min")
-        sal_max = listing.get("salary_max")
-        city = listing.get("location_city", "Bangalore")
+        title: str = listing.get("job_title", listing.get("title", "Unknown Role"))
+        company: str = listing.get("company_name", "Unknown Employer")
+        desc: str = listing.get("description_text", "")
+        days_live: float = float(listing.get("days_live", 14.0))
+        sal_min: Any = listing.get("salary_min")
+        sal_max: Any = listing.get("salary_max")
+        city: str = listing.get("location_city", "Bangalore")
         
         # Tool Execution Trace
-        tool_trace = []
+        tool_trace: List[Dict[str, Any]] = []
         
         # 1. Machine Learning Probability Scorer
-        ml_res = ml_scorer_tool(listing)
+        ml_res: Dict[str, Any] = ml_scorer_tool(listing)
         tool_trace.append({
             "tool": "ml_scorer_tool",
             "finding": f"Calibrated Ghost Probability: {ml_res['calibrated_ghost_prob']*100:.1f}%, Primary SHAP Driver: {ml_res['top_shap_driver']}"
         })
         
         # 2. Semantic Cross-Company Duplicate Detector
-        dup_res = semantic_duplicate_tool(desc, company)
+        dup_res: Dict[str, Any] = semantic_duplicate_tool(desc, company)
         tool_trace.append({
             "tool": "semantic_duplicate_tool",
             "finding": f"Max Cross-Company Similarity: {dup_res['max_cross_company_similarity']:.2f}, Syndicated: {dup_res['is_syndicated']}"
         })
         
         # 3. Employer Historical Repost Analyzer
-        hist_res = company_history_tool(company)
+        hist_res: Dict[str, Any] = company_history_tool(company)
         tool_trace.append({
             "tool": "company_history_tool",
             "finding": f"Employer History: {hist_res['total_postings_found']} postings found, Historical Ghost Rate: {hist_res['historical_ghost_rate']*100:.1f}%"
         })
         
         # 4. Salary Transparency & Market Benchmark
-        sal_res = salary_benchmark_tool(title, sal_min, sal_max, city)
+        sal_res: Dict[str, Any] = salary_benchmark_tool(title, sal_min, sal_max, city)
         tool_trace.append({
             "tool": "salary_benchmark_tool",
             "finding": sal_res["assessment"]
         })
         
         # Multi-factor Evidence Synthesis
-        evidence_points = []
-        ghost_signals_count = 0
+        evidence_points: List[str] = []
+        ghost_signals_count: int = 0
         
         # Evaluate ML score
         if ml_res["calibrated_ghost_prob"] >= 0.70:
@@ -100,9 +100,9 @@ class ListingVerificationAgent:
             
         # Synthesize Final Verdict
         if ghost_signals_count >= 3 or ml_res["calibrated_ghost_prob"] >= 0.75:
-            final_status = "Ghost"
-            confidence = "High" if ghost_signals_count >= 4 else "Moderate"
-            advice = "High likelihood of an unmonitored or phantom posting. Do not prioritize applying; verify if the role is still active on the employer's official career portal."
+            final_status: str = "Ghost"
+            confidence: str = "High" if ghost_signals_count >= 4 else "Moderate"
+            advice: str = "High likelihood of an unmonitored or phantom posting. Do not prioritize applying; verify if the role is still active on the employer's official career portal."
         elif ghost_signals_count >= 1 or ml_res["calibrated_ghost_prob"] >= 0.50:
             final_status = "Suspect"
             confidence = "Moderate"
