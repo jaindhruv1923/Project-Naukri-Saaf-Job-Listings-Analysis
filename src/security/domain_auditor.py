@@ -45,9 +45,8 @@ class RecruiterSecurityAuditor:
         and description copy.
         """
         flags = []
-        risk_score = 0  # 0 to 100
+        risk_score = 0
         text_lower = text_content.lower() if text_content else ""
-        comp_lower = company_name.lower().strip() if company_name else ""
 
         # 1. Email Extraction & Domain Check
         found_emails = re.findall(r"[\w\.-]+@[\w\.-]+\.\w+", text_content or "")
@@ -58,8 +57,8 @@ class RecruiterSecurityAuditor:
         is_typosquatted = False
         inspected_domain = None
 
-        for em in found_emails:
-            domain = em.split("@")[-1].lower()
+        for email_addr in found_emails:
+            domain = email_addr.split("@")[-1].lower()
             inspected_domain = domain
             if domain in self.FREE_EMAIL_DOMAINS:
                 has_free_email = True
