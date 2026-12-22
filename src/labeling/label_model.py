@@ -19,17 +19,28 @@ GHOST = 1
 
 def compute_lf_summary(L: np.ndarray, lf_names: list) -> pd.DataFrame:
     """Computes Coverage, Overlap, and Conflict statistics for each LF."""
+    L = np.asarray(L)
+    if L.ndim != 2:
+        raise ValueError("Label matrix L must be 2-dimensional.")
+    if len(lf_names) != L.shape[1]:
+        raise ValueError(
+            f"Length of lf_names ({len(lf_names)}) must match number of columns in L ({L.shape[1]})."
+        )
+
     n_samples, n_lfs = L.shape
     stats = []
     
     for j in range(n_lfs):
         col = L[:, j]
         non_abstain = col != ABSTAIN
-        coverage = np.mean(non_abstain)
+        coverage = np.mean(non_abstain) if n_samples > 0 else 0.0
         
         # Overlaps: fired together with another LF
-        other_non_abstain = np.delete(L != ABSTAIN, j, axis=1).any(axis=1)
-        overlap = np.mean(non_abstain & other_non_abstain)
+        if n_lfs > 1:
+            other_non_abstain = np.delete(L != ABSTAIN, j, axis=1).any(axis=1)
+            overlap = np.mean(non_abstain & other_non_abstain) if n_samples > 0 else 0.0
+        else:
+            overlap = 0.0
         
         # Conflicts: fired opposite to another LF
         conflicts = 0
@@ -43,15 +54,15 @@ def compute_lf_summary(L: np.ndarray, lf_names: list) -> pd.DataFrame:
         conflict_rate = conflicts / max(1, n_samples)
         
         # Positive / Negative breakdown
-        pos_rate = np.mean(col == GHOST)
-        neg_rate = np.mean(col == GENUINE)
+        pos_rate = np.mean(col == GHOST) if n_samples > 0 else 0.0
+        neg_rate = np.mean(col == GENUINE) if n_samples > 0 else 0.0
         
         stats.append({
             "LF Name": lf_names[j],
             "Polarity": "Ghost (1)" if pos_rate > 0 and neg_rate == 0 else ("Genuine (0)" if neg_rate > 0 and pos_rate == 0 else "Both"),
-            "Coverage": round(coverage, 4),
-            "Overlaps": round(overlap, 4),
-            "Conflicts": round(conflict_rate, 4),
+            "Coverage": round(float(coverage), 4),
+            "Overlaps": round(float(overlap), 4),
+            "Conflicts": round(float(conflict_rate), 4),
             "Num Votes": int(np.sum(non_abstain))
         })
         
@@ -65,6 +76,9 @@ class MajorityVoteModel:
         self.prior = prior
 
     def predict_proba(self, L: np.ndarray) -> np.ndarray:
+        L = np.asarray(L)
+        if L.ndim != 2:
+            raise ValueError("Label matrix L must be 2-dimensional.")
         n_samples = L.shape[0]
         probs = np.zeros(n_samples)
         
@@ -101,7 +115,15 @@ class GenerativeLabelModel:
         self.weights = np.zeros(n_lfs)
 
     def fit(self, L: np.ndarray) -> "GenerativeLabelModel":
+        L = np.asarray(L)
+        if L.ndim != 2:
+            raise ValueError("Label matrix L must be 2-dimensional.")
         n_samples, n_lfs = L.shape
+        if n_lfs != self.n_lfs:
+            raise ValueError(f"Expected {self.n_lfs} LFs, but got matrix with shape {L.shape}.")
+
+        if n_samples == 0:
+            return self
         
         # 1. Consensus initial pseudo-labels from majority vote
         pos_votes = np.sum(L == GHOST, axis=1)
@@ -142,7 +164,13 @@ class GenerativeLabelModel:
         return self
 
     def predict_proba(self, L: np.ndarray) -> np.ndarray:
+        L = np.asarray(L)
+        if L.ndim != 2:
+            raise ValueError("Label matrix L must be 2-dimensional.")
         n_samples, n_lfs = L.shape
+        if n_lfs != self.n_lfs:
+            raise ValueError(f"Expected {self.n_lfs} LFs, but got matrix with shape {L.shape}.")
+
         logit_0 = np.log(self.prior / (1.0 - self.prior))
         
         scores = np.zeros(n_samples)
@@ -160,5 +188,3 @@ class GenerativeLabelModel:
 
     def predict(self, L: np.ndarray, threshold: float = 0.50) -> np.ndarray:
         return (self.predict_proba(L) >= threshold).astype(int)
-
-

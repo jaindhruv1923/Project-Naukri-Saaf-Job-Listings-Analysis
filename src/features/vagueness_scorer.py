@@ -60,7 +60,7 @@ class VaguenessScorer:
         }
 
     def score_text(self, text: str) -> dict:
-        if not isinstance(text, str) or len(text.strip()) == 0:
+        if not isinstance(text, str) or not text.strip():
             return {
                 "concrete_tech_density": 0.0,
                 "buzzword_density": 0.0,
