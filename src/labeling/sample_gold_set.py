@@ -17,9 +17,15 @@ def create_gold_sample(
     output_csv: str = "data/gold_labeling_sheet.csv",
     sample_size_per_platform: int = 60
 ):
+    if not os.path.exists(input_path):
+        raise FileNotFoundError(f"Input dataset not found at path: {input_path}")
+
     os.makedirs(os.path.dirname(output_csv), exist_ok=True)
     df = pd.read_csv(input_path)
     
+    if df.empty:
+        raise ValueError(f"Input dataset at {input_path} is empty.")
+
     print(f"Total available listings: {len(df):,}")
     
     # Create risk strata based on existing ghost_risk_score tertiles/quantiles

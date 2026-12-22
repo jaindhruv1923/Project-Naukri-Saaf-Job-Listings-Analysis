@@ -32,13 +32,13 @@ describe('Naukri Saaf NLP Module Tests', () => {
 
   describe('cosineSimilarity', () => {
     it('returns 1 for identical tokenized texts', () => {
-      const sim = cosineSimilarity('python sql developer', 'python sql developer');
-      assert.strictEqual(Math.round(sim * 1000) / 1000, 1);
+      const similarityScore = cosineSimilarity('python sql developer', 'python sql developer');
+      assert.strictEqual(Math.round(similarityScore * 1000) / 1000, 1);
     });
 
     it('returns 0 for non-overlapping texts', () => {
-      const sim = cosineSimilarity('python pandas', 'java spring');
-      assert.strictEqual(sim, 0);
+      const similarityScore = cosineSimilarity('python pandas', 'java spring');
+      assert.strictEqual(similarityScore, 0);
     });
 
     it('returns 0 for empty or stopwords-only strings', () => {
@@ -47,8 +47,8 @@ describe('Naukri Saaf NLP Module Tests', () => {
     });
 
     it('calculates partial similarity accurately', () => {
-      const sim = cosineSimilarity('python data science analytics', 'python machine learning analytics');
-      assert.ok(sim > 0 && sim < 1);
+      const similarityScore = cosineSimilarity('python data science analytics', 'python machine learning analytics');
+      assert.ok(similarityScore > 0 && similarityScore < 1);
     });
   });
 
@@ -73,22 +73,22 @@ describe('Naukri Saaf NLP Module Tests', () => {
 
   describe('compareSkills', () => {
     it('correctly categorizes matched and missing skills', () => {
-      const jd = 'Requires Python, SQL, Tableau, and Machine Learning.';
-      const resume = 'Skilled in Python, SQL, and Pandas.';
-      const res = compareSkills(jd, resume);
+      const jobDescription = 'Requires Python, SQL, Tableau, and Machine Learning.';
+      const resumeText = 'Skilled in Python, SQL, and Pandas.';
+      const comparisonResult = compareSkills(jobDescription, resumeText);
 
-      assert.ok(res.jdSkills.includes('Python'));
-      assert.ok(res.jdSkills.includes('SQL'));
-      assert.ok(res.jdSkills.includes('Tableau'));
-      assert.ok(res.jdSkills.includes('Machine Learning'));
+      assert.ok(comparisonResult.jdSkills.includes('Python'));
+      assert.ok(comparisonResult.jdSkills.includes('SQL'));
+      assert.ok(comparisonResult.jdSkills.includes('Tableau'));
+      assert.ok(comparisonResult.jdSkills.includes('Machine Learning'));
 
-      assert.ok(res.have.includes('Python'));
-      assert.ok(res.have.includes('SQL'));
-      assert.ok(!res.have.includes('Tableau'));
+      assert.ok(comparisonResult.have.includes('Python'));
+      assert.ok(comparisonResult.have.includes('SQL'));
+      assert.ok(!comparisonResult.have.includes('Tableau'));
 
-      assert.ok(res.missing.includes('Tableau'));
-      assert.ok(res.missing.includes('Machine Learning'));
-      assert.ok(!res.missing.includes('Python'));
+      assert.ok(comparisonResult.missing.includes('Tableau'));
+      assert.ok(comparisonResult.missing.includes('Machine Learning'));
+      assert.ok(!comparisonResult.missing.includes('Python'));
     });
   });
 

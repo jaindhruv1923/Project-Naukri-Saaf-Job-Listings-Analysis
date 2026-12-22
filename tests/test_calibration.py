@@ -10,10 +10,10 @@ def test_platt_calibrator_bounds_and_monotonicity():
     y_raw = np.array([0.05, 0.15, 0.35, 0.65, 0.85, 0.95])
     y_true = np.array([0, 0, 0, 1, 1, 1])
     
-    cal = PlattCalibrator()
-    cal.fit(y_raw, y_true)
+    calibrator = PlattCalibrator()
+    calibrator.fit(y_raw, y_true)
     
-    cal_probs = cal.predict_proba(y_raw)
+    cal_probs = calibrator.predict_proba(y_raw)
     
     # 1. Bounds check: all in [0, 1]
     assert np.all(cal_probs >= 0.0)

@@ -82,7 +82,9 @@ def compute_age_distribution():
         })
         
     out_df = pd.DataFrame(records)
-    out_path = "data/listing_age_distribution.csv"
+    out_dir = "data"
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "listing_age_distribution.csv")
     out_df.to_csv(out_path, index=False)
     
     print("\nSummary Table:")
