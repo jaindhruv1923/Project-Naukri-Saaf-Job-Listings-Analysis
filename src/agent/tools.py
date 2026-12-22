@@ -31,8 +31,8 @@ _extractor = None
 def _get_corpus():
     global _corpus_df
     if _corpus_df is None:
-        p = PRED_PATH if os.path.exists(PRED_PATH) else RAW_DATA_PATH
-        _corpus_df = pd.read_csv(p)
+        corpus_path = PRED_PATH if os.path.exists(PRED_PATH) else RAW_DATA_PATH
+        _corpus_df = pd.read_csv(corpus_path)
     return _corpus_df
 
 def _get_models():
