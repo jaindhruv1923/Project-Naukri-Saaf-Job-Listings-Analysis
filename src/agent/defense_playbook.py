@@ -18,13 +18,22 @@ class CandidateDefensePlaybook:
         """
         Generates tactical questions for the candidate to ask during the HR screen
         to verify active hiring budget and unfreeze hidden ghost signals.
+
+        Args:
+            job_title (str): The target job title for the requisition.
+            company_name (str): The name of the hiring company.
+            days_live (float): Number of days the job has been publicly listed.
+            is_ghost_suspect (bool): Flag indicating if the role is suspected as a ghost listing.
+
+        Returns:
+            List[Dict[str, str]]: A list of question dictionaries containing the question, objective, and expected green/red flag answers.
         """
         questions = [
             {
                 "question": f"Is this {job_title} role backfilling an engineer who recently moved, or is it newly approved expansion headcount for this quarter?",
                 "objective": "Verify active headcount budget.",
                 "green_flag_answer": "Explicitly names a team expansion project or explains the previous person's internal promotion.",
-                "red_flag_answer": "'We are always looking for great talent to build our pipeline for upcoming needs.'"
+                "red_flag_answer": "'Estamos always looking for great talent to build our pipeline for upcoming needs.'"
             },
             {
                 "question": "What specific team milestone or deliverables will this hire own within their first 60 days?",
@@ -62,6 +71,14 @@ class CandidateDefensePlaybook:
         """
         Generates an executive outreach message for candidates to message
         engineering leaders on LinkedIn, bypassing dormant portal ATS queues.
+
+        Args:
+            job_title (str): The target job title being applied for.
+            company_name (str): The name of the target company.
+            key_skills (str): Comma-separated list of relevant key technical skills.
+
+        Returns:
+            str: Formatted outreach template string ready for customization.
         """
         return f"""Hi [Hiring Manager Name],
 
