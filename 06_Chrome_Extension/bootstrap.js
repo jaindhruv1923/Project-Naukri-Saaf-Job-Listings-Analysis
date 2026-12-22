@@ -11,8 +11,11 @@
 window.addEventListener("error", (e) => {
   try {
     const target = document.getElementById("ov-empty") || document.body;
+    const safeMsg = typeof e.message === "string" ? e.message : "Unknown error";
+    const safeFile = typeof e.filename === "string" ? e.filename.split("/").pop() : "";
+    const safeLine = typeof e.lineno === "number" ? e.lineno : 0;
     target.textContent =
-      "Extension error: " + e.message + " (" + (e.filename || "").split("/").pop() + ":" + e.lineno + ")";
+      "Extension error: " + safeMsg + " (" + safeFile + ":" + safeLine + ")";
     target.style.color = "#F87171";
     target.classList.remove("hidden");
     const dataEl = document.getElementById("ov-data");
