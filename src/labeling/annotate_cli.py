@@ -22,9 +22,10 @@ def interactive_annotate():
     total = len(df)
     
     # Identify unlabeled rows
+    valid_labels = {"0", "1", "0.0", "1.0", "-1"}
     def is_unlabeled(val):
         s = str(val).strip()
-        return s not in ["0", "1", "0.0", "1.0", "-1"]
+        return s not in valid_labels
         
     unlabeled_indices = [i for i, v in enumerate(df["gold_label"]) if is_unlabeled(v)]
     labeled_count = total - len(unlabeled_indices)
