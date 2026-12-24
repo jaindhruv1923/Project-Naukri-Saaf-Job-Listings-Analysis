@@ -12,12 +12,12 @@ describe("Legitimacy Scorer Tests", () => {
   });
 
   test("evaluateListing should correctly analyze job description and return signals", () => {
-    const job = {
+    const sampleJob = {
       title: "Software Engineer",
       company: "Acme Corp",
       description: "We are looking for an experienced Software Engineer with 3-5 years of experience in Bangalore. Salary is 10-20 LPA. Apply now via our portal."
     };
-    const signals = evaluateListing(job, "");
+    const signals = evaluateListing(sampleJob, "");
     expect(Array.isArray(signals)).toBe(true);
     expect(signals.length).toBeGreaterThan(0);
 
@@ -31,12 +31,12 @@ describe("Legitimacy Scorer Tests", () => {
   });
 
   test("computeRiskScore should calculate risk and coverage percentages accurately", () => {
-    const signals = [
+    const sampleSignals = [
       { key: "days_live", weight: 0.1, status: "good" },
       { key: "salary_disclosed_num", weight: 0.1, status: "bad" },
       { key: "portal_ghost_baseline", weight: 0.1, status: "manual" }
     ];
-    const { riskPct, coveragePct } = computeRiskScore(signals);
+    const { riskPct, coveragePct } = computeRiskScore(sampleSignals);
     expect(riskPct).toBe(50);
     expect(coveragePct).toBe(20);
   });
@@ -49,8 +49,8 @@ describe("Legitimacy Scorer Tests", () => {
   });
 
   test("buildSearchLinks should generate proper search URLs", () => {
-    const job = { company: "TestCo", title: "Dev" };
-    const links = buildSearchLinks(job);
+    const sampleJob = { company: "TestCo", title: "Dev" };
+    const links = buildSearchLinks(sampleJob);
     expect(links.glassdoorReviews).toContain("TestCo");
     expect(links.linkedinCompany).toContain("TestCo");
   });
