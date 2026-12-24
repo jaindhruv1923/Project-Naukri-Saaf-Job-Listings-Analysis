@@ -70,10 +70,11 @@ def compute_calibration_metrics(y_true: np.ndarray, probs_raw: np.ndarray, probs
             conf_c = np.mean(probs_cal[mask_c])
             ece_cal += (np.sum(mask_c) / len(y_true)) * np.abs(acc_c - conf_c)
             
+    brier_improvement = float(np.where(brier_raw > 0, (brier_raw - brier_cal) / brier_raw * 100, 0.0))
     return {
         "Brier Score (Raw)": round(brier_raw, 4),
         "Brier Score (Calibrated)": round(brier_cal, 4),
-        "Brier Improvement (%)": round((brier_raw - brier_cal) / brier_raw * 100, 2),
+        "Brier Improvement (%)": round(brier_improvement, 2),
         "ECE (Raw)": round(ece_raw, 4),
         "ECE (Calibrated)": round(ece_cal, 4)
     }
