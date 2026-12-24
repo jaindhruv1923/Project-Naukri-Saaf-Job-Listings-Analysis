@@ -44,7 +44,7 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
         "Cohen's Kappa": round(float(kappa), 4)
     }
 
-def run_agent_benchmark():
+def run_agent_benchmark() -> None:
     print("=" * 80)
     print("  NAUKRI SAAF — AGENT BENCHMARK ON 180 HOLDOUT GOLD LISTINGS")
     print("=" * 80)
@@ -90,7 +90,7 @@ def run_agent_benchmark():
     m_ml = compute_metrics(y_true, ml_arr)
     m_ml["System"] = "Calibrated Random Forest (Model Alone)"
     
-    bench_df = pd.DataFrame([m_agent, m_ml])[["System", "F1 Score", "Recall", "Precision", "Accuracy", "Cohen's Kappa"]]
+    bench_df = pd.DataFrame([m_agent, m_ml])["System", "F1 Score", "Recall", "Precision", "Accuracy", "Cohen's Kappa"]
     
     print("\n--- Quantitative Benchmark on 180 Gold Standard Listings ---")
     print(bench_df.to_string(index=False))
