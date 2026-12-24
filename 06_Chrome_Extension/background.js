@@ -1,4 +1,7 @@
 // Opens the side panel for the current tab when the extension icon is clicked.
+/**
+ * @param {chrome.tabs.Tab} tab
+ */
 chrome.action.onClicked.addListener((tab) => {
   chrome.sidePanel.open({ tabId: tab.id });
 });
@@ -6,4 +9,4 @@ chrome.action.onClicked.addListener((tab) => {
 // Let the side panel stay open across page navigations on supported sites.
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
-  .catch((error) => console.error(error));
+  .catch((/** @type {Error} */ error) => console.error(error));
