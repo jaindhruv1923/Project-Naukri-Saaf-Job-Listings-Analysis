@@ -44,6 +44,8 @@ class DenseSemanticEncoder:
         return tokens
 
     def fit(self, texts: list[str]) -> "DenseSemanticEncoder":
+        if not texts or not isinstance(texts, list):
+            raise ValueError("texts must be a non-empty list of strings.")
         n_docs = len(texts)
         doc_freq = Counter()
         doc_tokens = []
@@ -68,6 +70,9 @@ class DenseSemanticEncoder:
         self.vocab = {t: idx for idx, t in enumerate(valid_terms)}
         n_vocab = len(self.vocab)
         
+        if n_vocab == 0:
+            raise ValueError("Vocabulary is empty after filtering. Try adjusting min_df or max_df_ratio.")
+        
         # Compute smoothed IDF: log(1 + (N + 1) / (DF + 1)) + 1
         self.idf_ = np.zeros(n_vocab)
         for t, idx in self.vocab.items():
@@ -79,6 +84,8 @@ class DenseSemanticEncoder:
         # Randomized SVD (Halko et al., 2011)
         rng = np.random.RandomState(self.random_state)
         k = min(self.n_components, n_vocab - 1, n_docs - 1)
+        if k < 1:
+            k = 1
         p = 10  # oversampling parameter
         
         # Random Gaussian projection matrix
@@ -98,10 +105,15 @@ class DenseSemanticEncoder:
         return self
 
     def _transform_tfidf(self, texts: list[str]) -> np.ndarray:
+        if not isinstance(texts, list):
+            texts = []
         n_docs = len(texts)
         n_vocab = len(self.vocab)
         X = np.zeros((n_docs, n_vocab), dtype=np.float32)
         
+        if n_vocab == 0:
+            return X
+            
         for i, text in enumerate(texts):
             tokens = self._tokenize(text)
             if not tokens:
@@ -120,6 +132,10 @@ class DenseSemanticEncoder:
 
     def transform(self, texts: list[str]) -> np.ndarray:
         """Projects texts into dense normalized k-dimensional semantic space."""
+        if self.components_ is None:
+            raise RuntimeError("Encoder must be fitted before calling transform.")
+        if not isinstance(texts, list):
+            texts = []
         X_tfidf = self._transform_tfidf(texts)
         dense_embeds = np.dot(X_tfidf, self.components_.T)
         
@@ -135,4 +151,6 @@ class DenseSemanticEncoder:
     @staticmethod
     def cosine_similarity(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         """Computes pairwise cosine similarity between normalized embedding matrices."""
+        if A is None or B is None:
+            raise ValueError("Embedding matrices cannot be None.")
         return np.dot(A, B.T)
