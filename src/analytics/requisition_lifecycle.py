@@ -107,13 +107,16 @@ class RequisitionLifecycleEngine:
         total_inr = total_hours * self.avg_hourly_wage_inr
         total_usd = total_inr / 85.0
         
-        # Breakdown by state
-        stages = []
-        for _, row in df.iterrows():
-            d = row.get("days_live", 14.0)
-            r = row.get("employer_repost_count", 1)
-            s = bool(row.get("is_syndicated_description", 0) == 1)
-            stages.append(self.classify_lifecycle_stage(d, r, s))
+        # Breakdown by state using vectorization over row itertuples for performance optimization
+        days_arr = df.get("days_live", pd.Series(np.full(total_listings, 14.0))).fillna(14.0).values
+        repost_arr = df.get("employer_repost_count", pd.Series(np.ones(total_listings))).fillna(1).astype(int).values
+        synd_col = df.get("is_syndicated_description", pd.Series(np.zeros(total_listings)))
+        synd_arr = (synd_col == 1).values
+        
+        stages = [
+            self.classify_lifecycle_stage(d, r, s)
+            for d, r, s in zip(days_arr, repost_arr, synd_arr)
+        ]
             
         stage_counts = pd.Series(stages).value_counts().to_dict()
         
