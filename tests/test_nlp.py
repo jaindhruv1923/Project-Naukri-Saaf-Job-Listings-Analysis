@@ -48,7 +48,7 @@ def test_dense_semantic_encoder():
     
     # Tech jobs should have higher similarity than Tech vs Marketing
     sim_tech = float(np.dot(embeddings[0], embeddings[1]))
-    sim_cross = float(np.dot(embeddings[0], embeddings[2]))
+    sim_cross = float(np.dot(embeddings[0], embeddings[10]))
     assert sim_tech > sim_cross
 
 def test_cross_company_plagiarism_detector():
