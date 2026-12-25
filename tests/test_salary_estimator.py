@@ -16,8 +16,8 @@ class TestSalaryFairPayEstimator(unittest.TestCase):
             job_title="Data Scientist",
             city="Mumbai",
             years_exp=4.0,
-            listed_min=1400000.0,
-            listed_max=2000000.0
+            listed_min=1_400_000.0,
+            listed_max=2_000_000.0
         )
         self.assertEqual(result["matched_role_archetype"], "Data Scientist")
         self.assertIn("Realistic Market Range", result["audit_verdict"])
@@ -28,8 +28,8 @@ class TestSalaryFairPayEstimator(unittest.TestCase):
             job_title="Data Analyst",
             city="Pune",
             years_exp=2.0,
-            listed_min=300000.0,
-            listed_max=2000000.0
+            listed_min=300_000.0,
+            listed_max=2_000_000.0
         )
         self.assertFalse(result["is_realistic_range"])
         self.assertIn("Suspiciously Wide Clickbait Spread", result["audit_verdict"])
@@ -39,8 +39,8 @@ class TestSalaryFairPayEstimator(unittest.TestCase):
             job_title="Product Manager",
             city="Bangalore",
             years_exp=5.0,
-            listed_min=500000.0,
-            listed_max=600000.0
+            listed_min=500_000.0,
+            listed_max=600_000.0
         )
         self.assertFalse(result["is_realistic_range"])
         self.assertIn("Severe Lowball", result["audit_verdict"])
