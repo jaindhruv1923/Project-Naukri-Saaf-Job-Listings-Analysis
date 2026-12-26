@@ -12,17 +12,18 @@ Includes:
 """
 
 import numpy as np
+from typing import Dict, Any, Optional, Union, List
 
 class NumPyLogisticRegression:
-    def __init__(self, lr: float = 0.05, max_iter: int = 400, l2_reg: float = 0.1, class_weight: str = "balanced"):
-        self.lr = lr
-        self.max_iter = max_iter
-        self.l2_reg = l2_reg
-        self.class_weight = class_weight
-        self.weights = None
-        self.bias = 0.0
-        self.mean_ = None
-        self.std_ = None
+    def __init__(self, lr: float = 0.05, max_iter: int = 400, l2_reg: float = 0.1, class_weight: str = "balanced") -> None:
+        self.lr: float = lr
+        self.max_iter: int = max_iter
+        self.l2_reg: float = l2_reg
+        self.class_weight: str = class_weight
+        self.weights: Optional[np.ndarray] = None
+        self.bias: float = 0.0
+        self.mean_: Optional[np.ndarray] = None
+        self.std_: Optional[np.ndarray] = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "NumPyLogisticRegression":
         # Feature standardization
@@ -68,37 +69,37 @@ class NumPyLogisticRegression:
 
 
 class Node:
-    def __init__(self, feature=None, threshold=None, left=None, right=None, value=None):
-        self.feature = feature
-        self.threshold = threshold
-        self.left = left
-        self.right = right
-        self.value = value
+    def __init__(self, feature: Optional[int] = None, threshold: Optional[float] = None, left: Optional["Node"] = None, right: Optional["Node"] = None, value: Optional[float] = None) -> None:
+        self.feature: Optional[int] = feature
+        self.threshold: Optional[float] = threshold
+        self.left: Optional["Node"] = left
+        self.right: Optional["Node"] = right
+        self.value: Optional[float] = value
 
     @property
-    def is_leaf(self):
+    def is_leaf(self) -> bool:
         return self.value is not None
 
 
 class NumPyDecisionTree:
-    def __init__(self, max_depth: int = 5, min_samples_split: int = 10, min_samples_leaf: int = 5, max_features=None, criterion="gini"):
-        self.max_depth = max_depth
-        self.min_samples_split = min_samples_split
-        self.min_samples_leaf = min_samples_leaf
-        self.max_features = max_features
-        self.criterion = criterion
-        self.root = None
+    def __init__(self, max_depth: int = 5, min_samples_split: int = 10, min_samples_leaf: int = 5, max_features: Union[str, float, None] = None, criterion: str = "gini") -> None:
+        self.max_depth: int = max_depth
+        self.min_samples_split: int = min_samples_split
+        self.min_samples_leaf: int = min_samples_leaf
+        self.max_features: Union[str, float, None] = max_features
+        self.criterion: str = criterion
+        self.root: Optional[Node] = None
 
-    def fit(self, X: np.ndarray, y: np.ndarray, sample_weight=None) -> "NumPyDecisionTree":
+    def fit(self, X: np.ndarray, y: np.ndarray, sample_weight: Optional[np.ndarray] = None) -> "NumPyDecisionTree":
         self.root = self._build_tree(X, y, depth=0, sample_weight=sample_weight)
         return self
 
-    def _build_tree(self, X: np.ndarray, y: np.ndarray, depth: int, sample_weight=None):
+    def _build_tree(self, X: np.ndarray, y: np.ndarray, depth: int, sample_weight: Optional[np.ndarray] = None) -> Node:
         n_samples, n_feats = X.shape
         
         # Stopping criteria
         if depth >= self.max_depth or n_samples < self.min_samples_split or len(np.unique(y)) == 1:
-            leaf_val = np.average(y, weights=sample_weight) if sample_weight is not None else np.mean(y)
+            leaf_val = float(np.average(y, weights=sample_weight)) if sample_weight is not None else float(np.mean(y))
             return Node(value=leaf_val)
             
         # Select feature subset
@@ -151,7 +152,7 @@ class NumPyDecisionTree:
                     best_thresh = t
                     
         if best_gain <= 0.0 or best_feat is None:
-            leaf_val = np.average(y, weights=sample_weight) if sample_weight is not None else np.mean(y)
+            leaf_val = float(np.average(y, weights=sample_weight)) if sample_weight is not None else float(np.mean(y))
             return Node(value=leaf_val)
             
         left_mask = X[:, best_feat] <= best_thresh
@@ -172,14 +173,14 @@ class NumPyDecisionTree:
 
 
 class NumPyRandomForest:
-    def __init__(self, n_estimators: int = 80, max_depth: int = 7, min_samples_leaf: int = 4, max_features="sqrt", random_state: int = 42):
-        self.n_estimators = n_estimators
-        self.max_depth = max_depth
-        self.min_samples_leaf = min_samples_leaf
-        self.max_features = max_features
-        self.random_state = random_state
-        self.trees = []
-        self.feature_importances_ = None
+    def __init__(self, n_estimators: int = 80, max_depth: int = 7, min_samples_leaf: int = 4, max_features: Union[str, float] = "sqrt", random_state: int = 42) -> None:
+        self.n_estimators: int = n_estimators
+        self.max_depth: int = max_depth
+        self.min_samples_leaf: int = min_samples_leaf
+        self.max_features: Union[str, float] = max_features
+        self.random_state: int = random_state
+        self.trees: List[NumPyDecisionTree] = []
+        self.feature_importances_: Optional[np.ndarray] = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "NumPyRandomForest":
         rng = np.random.RandomState(self.random_state)
@@ -209,7 +210,7 @@ class NumPyRandomForest:
             self.trees.append(tree)
             
             # Feature usage counter
-            def count_features(node):
+            def count_features(node: Optional[Node]) -> None:
                 if node and not node.is_leaf:
                     feat_counts[node.feature] += 1
                     count_features(node.left)
@@ -229,16 +230,16 @@ class NumPyRandomForest:
 
 
 class NumPyGradientBoosting:
-    def __init__(self, n_estimators: int = 100, learning_rate: float = 0.08, max_depth: int = 4, subsample: float = 0.8, min_samples_leaf: int = 5, random_state: int = 42):
-        self.n_estimators = n_estimators
-        self.learning_rate = learning_rate
-        self.max_depth = max_depth
-        self.subsample = subsample
-        self.min_samples_leaf = min_samples_leaf
-        self.random_state = random_state
-        self.trees = []
-        self.init_log_odds = 0.0
-        self.feature_importances_ = None
+    def __init__(self, n_estimators: int = 100, learning_rate: float = 0.08, max_depth: int = 4, subsample: float = 0.8, min_samples_leaf: int = 5, random_state: int = 42) -> None:
+        self.n_estimators: int = n_estimators
+        self.learning_rate: float = learning_rate
+        self.max_depth: int = max_depth
+        self.subsample: float = subsample
+        self.min_samples_leaf: int = min_samples_leaf
+        self.random_state: int = random_state
+        self.trees: List[NumPyDecisionTree] = []
+        self.init_log_odds: float = 0.0
+        self.feature_importances_: Optional[np.ndarray] = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "NumPyGradientBoosting":
         rng = np.random.RandomState(self.random_state)
@@ -246,7 +247,7 @@ class NumPyGradientBoosting:
         
         # Initial prediction: log(prior / (1 - prior))
         p_base = np.clip(np.mean(y), 1e-4, 1.0 - 1e-4)
-        self.init_log_odds = np.log(p_base / (1.0 - p_base))
+        self.init_log_odds = float(np.log(p_base / (1.0 - p_base)))
         
         F = np.full(n_samples, self.init_log_odds)
         self.trees = []
@@ -278,7 +279,7 @@ class NumPyGradientBoosting:
             update = tree.predict(X)
             F += self.learning_rate * update
             
-            def count_features(node):
+            def count_features(node: Optional[Node]) -> None:
                 if node and not node.is_leaf:
                     feat_counts[node.feature] += 1
                     count_features(node.left)
@@ -304,9 +305,9 @@ class NumPyGradientBoosting:
 
 
 class NumPyStackingClassifier:
-    def __init__(self, base_models: dict, meta_lr: float = 0.1):
-        self.base_models = base_models
-        self.meta_model = NumPyLogisticRegression(lr=meta_lr, max_iter=250, l2_reg=0.2)
+    def __init__(self, base_models: Dict[str, Any], meta_lr: float = 0.1) -> None:
+        self.base_models: Dict[str, Any] = base_models
+        self.meta_model: NumPyLogisticRegression = NumPyLogisticRegression(lr=meta_lr, max_iter=250, l2_reg=0.2)
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "NumPyStackingClassifier":
         meta_features = []
