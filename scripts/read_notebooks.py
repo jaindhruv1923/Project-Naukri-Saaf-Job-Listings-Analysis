@@ -9,8 +9,9 @@ def print_nb(path):
     print('='*70)
     with open(path, 'r', encoding='utf-8') as f:
         nb = json.load(f)
-    print(f"Total cells: {len(nb['cells'])}")
-    for idx, c in enumerate(nb['cells']):
+    cells = nb['cells']
+    print(f"Total cells: {len(cells)}")
+    for idx, c in enumerate(cells):
         t = c['cell_type']
         s = ''.join(c['source']).strip()
         lines = [l for l in s.split('\n') if l.strip()]
