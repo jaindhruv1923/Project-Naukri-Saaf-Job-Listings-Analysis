@@ -35,6 +35,11 @@ class CrossCompanyPlagiarismDetector:
               - is_syndicated_description
               - most_similar_company
         """
+        if "listing_id" not in df.columns or "company_name" not in df.columns:
+            raise ValueError("DataFrame must contain 'listing_id' and 'company_name' columns.")
+        if not isinstance(embeddings, np.ndarray) or embeddings.ndim != 2 or embeddings.shape[0] != len(df):
+            raise ValueError("embeddings matrix must be 2D array with shape (N, D) matching df length.")
+
         n_listings = len(df)
         companies = df["company_name"].astype(str).str.lower().str.strip().values
         listing_ids = df["listing_id"].values
