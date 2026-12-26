@@ -19,7 +19,7 @@ from src.features.text_embeddings import DenseSemanticEncoder
 from src.features.plagiarism_detector import CrossCompanyPlagiarismDetector
 from src.features.vagueness_scorer import VaguenessScorer
 
-def run_nlp_pipeline():
+def run_nlp_pipeline() -> None:
     print("=" * 80)
     print("  NAUKRI SAAF — ADVANCED NLP FEATURE EXTRACTION & PLAGIARISM PIPELINE")
     print("=" * 80)
