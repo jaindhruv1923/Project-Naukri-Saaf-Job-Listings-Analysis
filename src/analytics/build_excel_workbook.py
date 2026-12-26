@@ -13,6 +13,22 @@ from openpyxl.utils import get_column_letter
 import pandas as pd
 
 def create_executive_workbook():
+    """
+    Creates and saves the multi-tab executive analytics Excel workbook.
+
+    Reads listing prediction data and listing age distribution data from CSV files,
+    computes KPIs, formats worksheets with structured layouts, and writes the
+    output to the designated Excel path.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        FileNotFoundError: If input prediction files are missing.
+    """
     print("=" * 80)
     print("  BUILDING NAUKRI SAAF EXECUTIVE ANALYTICS WORKBOOK (v4)")
     print("=" * 80)
