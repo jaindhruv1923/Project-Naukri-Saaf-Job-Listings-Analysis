@@ -4,6 +4,7 @@ A daily check that the published result files are present and readable, with the
 
 | Timestamp (UTC) | Date | Postings Evaluated | Snorkel kappa (check set) | Logistic regression ROC-AUC (check set) | Latency | Status | Cryptographic Digest |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `2026-12-27T10:43:39Z` | 2026-12-27 | 2851 | 0.589 | 0.932 | 12.781 ms | PASS | `d8b4c96363db1870` |
 | `2026-12-25T11:06:54Z` | 2026-12-25 | 2851 | 0.589 | 0.932 | 7.114 ms | PASS | `e6652608568d75f4` |
 | `2026-12-24T10:56:41Z` | 2026-12-24 | 2851 | 0.589 | 0.932 | 4.962 ms | PASS | `10924dbb97b93994` |
 | `2026-12-23T10:55:55Z` | 2026-12-23 | 2851 | 0.589 | 0.932 | 8.436 ms | PASS | `ce3657e0eed6054f` |
