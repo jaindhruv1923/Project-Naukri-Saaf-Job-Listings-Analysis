@@ -1,5 +1,5 @@
 (function () {
-  if (window.__naukriSaafPanelInit) return; // panel script already ran once in this realm
+  if (window.__naukriSaafPanelInit) return;
   window.__naukriSaafPanelInit = true;
 
 const { cosineSimilarity, compareSkills } = window.NaukriSaafNLP;
@@ -8,7 +8,6 @@ const { evaluateListing, computeRiskScore, verdict, buildSearchLinks } = window.
 let currentJob = null;
 let currentResume = "";
 
-// ---------- Tabs ----------
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -18,7 +17,6 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
-// ---------- Resume storage ----------
 function loadResume() {
   chrome.storage.local.get(["resumeText"], (res) => {
     if (res.resumeText) {
@@ -38,7 +36,6 @@ document.getElementById("saveResumeBtn").addEventListener("click", () => {
   });
 });
 
-// ---------- Resume file upload (PDF via pdf.js, .txt via FileReader — both local, no network) ----------
 if (window.pdfjsLib) {
   window.pdfjsLib.GlobalWorkerOptions.workerSrc = chrome.runtime.getURL("lib/pdfjs/pdf.worker.min.js");
 }
@@ -107,7 +104,6 @@ document.getElementById("resumeFile").addEventListener("change", async (e) => {
   }
 });
 
-// ---------- Get job data from content script ----------
 function showStatus(msg, isError) {
   const el = document.getElementById("ov-empty");
   el.textContent = msg;
@@ -120,14 +116,12 @@ function askContentScript(tabId, attempt) {
   chrome.tabs.sendMessage(tabId, { type: "GET_JOB_DATA" }, (job) => {
     if (chrome.runtime.lastError || !job) {
       if (attempt === 0) {
-        // Most common cause: this tab was open before the extension loaded, so the
-        // content script never auto-injected. Inject it manually, then retry once.
         chrome.scripting.executeScript(
           { target: { tabId }, files: ["content.js"] },
           () => {
             if (chrome.runtime.lastError) {
               showStatus(
-                `Couldn't read this page (${chrome.runtime.lastError.message}). If this is a LinkedIn/Naukri/Indeed/Glassdoor job page, try a hard refresh (Ctrl/Cmd+R) then hit ↻ again.`,
+                `Couldn't read this page (${chrome.runtime.lastError.message}). If this is a LinkedIn/Naukri/Indeed/Glassdoor job page, try a hard refresh (Ctrl/Cmd+R) then hit ↺ again.`,
                 true
               );
               return;
@@ -137,7 +131,7 @@ function askContentScript(tabId, attempt) {
         );
       } else {
         showStatus(
-          "Couldn't read this page. Make sure you're on a job posting (LinkedIn/Naukri/Indeed/Glassdoor), refresh the tab, then click ↻ again.",
+          "Couldn't read this page. Make sure you're on a job posting (LinkedIn/Naukri/Indeed/Glassdoor), refresh the tab, then click ↺ again.",
           true
         );
       }
@@ -166,7 +160,6 @@ function refresh() {
 }
 document.getElementById("refreshBtn").addEventListener("click", refresh);
 
-// ---------- Overview tab ----------
 function renderOverview() {
   if (!currentJob || (!currentJob.title && !currentJob.description)) return;
   document.getElementById("ov-empty").classList.add("hidden");
@@ -192,7 +185,6 @@ function renderOverview() {
   }
 }
 
-// ---------- Resume Match tab ----------
 function renderMatch() {
   if (!currentResume) {
     document.getElementById("match-empty").classList.remove("hidden");
@@ -208,7 +200,7 @@ function renderMatch() {
   document.getElementById("match-data").classList.remove("hidden");
 
   const jdText = `${currentJob.title} ${currentJob.description}`;
-  const textSim = cosineSimilarity(currentResume, jdText); // roughly 0 - 0.5 in practice
+  const textSim = cosineSimilarity(currentResume, jdText);
   const { have, missing, jdSkills } = compareSkills(jdText, currentResume);
   const skillRatio = jdSkills.length > 0 ? have.length / jdSkills.length : 0.5;
 
@@ -259,12 +251,10 @@ function renderMatch() {
   const adviceEl = document.getElementById("matchAdvice");
   adviceEl.innerHTML = advice.map((a) => `<li>${a}</li>`).join("");
 
-  // feed keyword_match_pct back into the legitimacy tab's model-weight signal
   window._lastMatchPct = jdSkills.length > 0 ? Math.round((have.length / jdSkills.length) * 100) : null;
   if (currentJob) renderLegitimacy();
 }
 
-// ---------- Legitimacy tab ----------
 function renderLegitimacy() {
   if (!currentJob || (!currentJob.title && !currentJob.description)) return;
   document.getElementById("legit-empty").classList.add("hidden");
@@ -322,11 +312,13 @@ function renderLegitimacy() {
     <a href="${links.nonPaymentCheck}" target="_blank">Search for scam / non-payment complaints</a>
   `;
 
-  // Live FastAPI model bridge (runs if local API server is active at localhost:8000)
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
     fetch("http://127.0.0.1:8000/api/v1/score", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
         listing_id: "ext_" + Date.now(),
         job_title: currentJob.title || "Job Listing",
@@ -337,6 +329,7 @@ function renderLegitimacy() {
       })
     })
     .then((res) => {
+      clearTimeout(timeoutId);
       if (res.ok) return res.json();
       throw new Error("API status " + res.status);
     })
@@ -348,35 +341,25 @@ function renderLegitimacy() {
         }
       }
     })
-    .catch(() => {
-      // Graceful offline fallback: local heuristic mode active
-    });
-  } catch (err) {
-    // Ignore offline errors
-  }
+    .catch(() => {});
+  } catch (err) {}
 }
 
 function prettyName(key) {
   return key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-// ---------- Init ----------
 loadResume();
 refresh();
 
-// Auto re-read when the user switches to a different tab...
 chrome.tabs.onActivated.addListener(() => {
   setTimeout(refresh, 200);
 });
-// ...or when the current tab finishes loading/navigating (e.g. clicking a new job card).
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if ((changeInfo.status === "complete" || changeInfo.url) && tab.active) {
     setTimeout(refresh, 200);
   }
 });
-// ...or, as a safety net: LinkedIn is a single-page app, and clicking a different job
-// card in the list often updates the URL via history.pushState without firing a full
-// 'complete' tab-update event. Poll periodically so those clicks still get picked up.
 let lastPolledUrl = null;
 setInterval(() => {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {

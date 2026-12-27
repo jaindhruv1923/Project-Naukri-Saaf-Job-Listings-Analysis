@@ -14,6 +14,19 @@ import pandas as pd
 CSV_PATH = "data/gold_labeling_sheet.csv"
 
 def interactive_annotate():
+    """
+    Runs an interactive command-line session to annotate job listings.
+
+    Reads the CSV from CSV_PATH, identifies unlabeled entries, and prompts the
+    user for a verdict on each listing. Automatically saves progress to disk
+    after each annotation or when quitting.
+
+    Returns:
+        None
+
+    Raises:
+        FileNotFoundError: If the CSV file does not exist (handled via print).
+    """
     if not os.path.exists(CSV_PATH):
         print(f"Error: {CSV_PATH} not found. Run sample_gold_set.py first.")
         return

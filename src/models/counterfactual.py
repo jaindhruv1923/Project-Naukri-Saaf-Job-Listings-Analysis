@@ -12,7 +12,7 @@ applicant defense advisories.
 from typing import Dict, Any, List
 
 class CounterfactualExplainer:
-    def __init__(self):
+    def __init__(self) -> None:
         pass
 
     def explain_counterfactuals(

@@ -77,6 +77,16 @@ def create_gold_sample(
         s = " ".join(str(text).split())
         return s[:max_len] + ("..." if len(s) > max_len else "")
 
+    # Vectorized salary range construction to avoid slow apply loop
+    has_salary = gold_df["salary_min"].notna() & gold_df["salary_max"].notna()
+    salary_ranges = np.where(
+        has_salary,
+        gold_df["salary_min"].map("{:,.0f}".format) + " - " + 
+        gold_df["salary_max"].map("{:,.0f}".format) + " " + 
+        gold_df["salary_currency"].fillna(""),
+        "Undisclosed"
+    )
+
     export_df = pd.DataFrame({
         "sample_id": range(1, len(gold_df) + 1),
         "listing_id": gold_df["listing_id"],
@@ -86,11 +96,7 @@ def create_gold_sample(
         "location_city": gold_df["location_city"].fillna("Not Specified"),
         "days_live": gold_df["days_live"].fillna(0).astype(int),
         "salary_disclosed": gold_df["salary_disclosed_num"].map({1: "Yes", 0: "No"}),
-        "salary_range": gold_df.apply(
-            lambda r: f"{r['salary_min']:,.0f} - {r['salary_max']:,.0f} {r['salary_currency']}"
-            if pd.notna(r.get("salary_min")) and pd.notna(r.get("salary_max")) else "Undisclosed",
-            axis=1
-        ),
+        "salary_range": salary_ranges,
         "repost_count": gold_df["employer_repost_count"].fillna(1).astype(int),
         "description_snippet": gold_df["description_text"].apply(clean_snippet),
         "full_description": gold_df["description_text"].fillna(""),
