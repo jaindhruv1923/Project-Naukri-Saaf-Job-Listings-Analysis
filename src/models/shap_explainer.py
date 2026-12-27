@@ -66,9 +66,8 @@ class AuthenticTreeSHAP:
             path_values.append(curr.value if curr.is_leaf else 0.5)
             
         # Differences along the decision path
-        for i in range(len(path_feats)):
-            delta = path_values[i + 1] - path_values[i]
-            attributions[path_feats[i]] += delta
+        for feat, v_curr, v_next in zip(path_feats, path_values, path_values[1:]):
+            attributions[feat] += v_next - v_curr
             
         return attributions
 
@@ -90,8 +89,7 @@ class AuthenticTreeSHAP:
         if n_trees == 0:
             return pd.DataFrame(shap_matrix, columns=[f"{f}_shap" for f in self.feature_names])
             
-        for i in range(n_samples):
-            x = X[i]
+        for i, x in enumerate(X):
             sample_attr = np.zeros(n_feats)
             for tree in self.trees:
                 root = getattr(tree, "root", tree)

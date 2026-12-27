@@ -252,7 +252,7 @@ def load_production_dataset() -> pd.DataFrame:
         "../data/predictions_v4.csv",
         "01_Datasets_Raw_Scrapes/naukri_saaf_v3_dataset.csv"
     ]
-    df = None
+    df: pd.DataFrame | None = None
     for p in candidate_paths:
         if os.path.exists(p):
             try:

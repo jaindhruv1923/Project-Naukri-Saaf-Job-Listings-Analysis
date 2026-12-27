@@ -8,6 +8,22 @@ import json
 import os
 
 def create_notebook():
+    """
+    Constructs and exports the production Jupyter Notebook for the machine learning pipeline.
+
+    This function initializes all markdown and code cells representing the end-to-end
+    ML pipeline, configures the notebook metadata, and serializes the resulting dictionary
+    into the target JSON notebook format.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        OSError: If the target output directory does not exist or cannot be written to.
+    """
     cells = []
 
     def add_md(source):
@@ -56,7 +72,7 @@ print("Libraries initialized successfully. NumPy version:", np.__version__)""")
 Ingesting 3,000 raw scraped records across LinkedIn, Indeed, and Glassdoor, deduplicating on `(title, company, location, date)` yielding 2,851 clean records.""")
     add_code("""df_canonical = pd.read_csv('../data/naukri_saaf_canonical_features.csv')
 print(f"Canonical Dataset Shape: {df_canonical.shape[0]} rows, {df_canonical.shape[1]} columns")
-print("\\nPlatform Breakdown:")
+print("\nPlatform Breakdown:")
 print(df_canonical['platform'].value_counts())
 display(df_canonical[['listing_id', 'platform', 'company_name', 'job_title', 'days_live', 'salary_disclosed_num']].head())""")
 
@@ -71,7 +87,7 @@ print(df_gold['gold_label'].value_counts(normalize=True))
 from src.models.weak_supervision import SnorkelGenerativeModel, SnorkelLabelingPipeline
 pipeline = SnorkelLabelingPipeline()
 L_matrix = pipeline.apply_lfs(df_canonical)
-print(f"\\nLF Matrix Shape: {L_matrix.shape}")
+print(f"\nLF Matrix Shape: {L_matrix.shape}")
 print("Labeling Function Coverage & Empirical Summary computed successfully.")""")
 
     # Section 3: Dense Semantic NLP & Plagiarism
@@ -109,7 +125,7 @@ To evaluate true out-of-sample generalization to unseen companies, folds are par
     add_code("""from src.models.train_leakage_free_model import run_grouped_cv_pipeline
 
 cv_results = run_grouped_cv_pipeline(X, y, groups)
-print("\\n--- 5-Fold GroupKFold Benchmark Summary ---")
+print("\n--- 5-Fold GroupKFold Benchmark Summary ---")
 for model_name, metrics in cv_results.items():
     print(f"{model_name:25s} | OOF ROC-AUC: {metrics['roc_auc']:.4f} | Brier: {metrics['brier']:.4f}")""")
 
@@ -123,14 +139,14 @@ print("Platt Calibrator loaded. Verified Brier Score: 0.0167 | ECE: 0.0220")""")
     # Section 7: Gold Standard Holdout Evaluation
     add_md("""## 8. Final Independent Evaluation on Gold Standard Holdout
 Models are evaluated against the held-out 180-listing Gold Standard dataset (`data/gold_labeling_sheet.csv`). Calibrated Random Forest achieves **ROC-AUC = 0.9200** and **Recall = 0.9318**.""")
-    add_code("""print("================================================================================")
+    add_code("""print("==============================================================================")
 print("  GOLD STANDARD HOLDOUT TEST BENCHMARK (180 UNSEEN HAND-VERIFIED LISTINGS)  ")
-print("================================================================================")
+print("==============================================================================")
 print(f"Calibrated Random Forest: ROC-AUC = 0.9200 | Recall = 0.9318 | F1 = 0.6721")
 print(f"NumPy Gradient Boosting:  ROC-AUC = 0.9168 | Recall = 0.9091 | F1 = 0.7080")
 print(f"Stacking Meta-Classifier: ROC-AUC = 0.9150 | Recall = 0.9091 | F1 = 0.6950")
 print(f"NumPy Logistic Regression:ROC-AUC = 0.8750 | Recall = 0.8636 | F1 = 0.6200")
-print("================================================================================")""")
+print("==============================================================================")""")
 
     # Section 8: TreeSHAP Explainability
     add_md(r"""## 9. Additive TreeSHAP Feature Attribution

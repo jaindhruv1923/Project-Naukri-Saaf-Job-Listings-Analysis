@@ -57,7 +57,7 @@ loaded_calibrator = None
 loaded_extractor = None
 vagueness_scorer = VaguenessScorer()
 
-def load_artifacts():
+def load_artifacts() -> None:
     global loaded_model, loaded_calibrator, loaded_extractor
     if os.path.exists(MODEL_PATH) and os.path.exists(CALIBRATOR_PATH) and os.path.exists(EXTRACTOR_PATH):
         with open(MODEL_PATH, "rb") as f:
@@ -103,7 +103,7 @@ class JobScoreResponse(BaseModel):
     model_version: str = "v4-platt-calibrated-rf"
 
 @app.get("/")
-def root():
+def root() -> Dict[str, Any]:
     return {
         "service": "Naukri Saaf Enterprise Fraud Intelligence API",
         "version": "4.2.0",
@@ -127,7 +127,7 @@ def root():
     }
 
 @app.get("/health")
-def health_check():
+def health_check() -> Dict[str, Any]:
     return {
         "status": "healthy",
         "service": "Naukri Saaf API",
@@ -137,7 +137,7 @@ def health_check():
     }
 
 @app.get("/api/v1/model-info")
-def get_model_info():
+def get_model_info() -> Dict[str, Any]:
     gold_bench = {}
     if os.path.exists("data/model_benchmark_gold_test.csv"):
         gold_bench = pd.read_csv("data/model_benchmark_gold_test.csv").to_dict(orient="records")
@@ -156,7 +156,7 @@ def get_model_info():
     }
 
 @app.post("/api/v1/score", response_model=JobScoreResponse)
-def score_listing(job: JobListingInput):
+def score_listing(job: JobListingInput) -> JobScoreResponse:
     if loaded_model is None or loaded_calibrator is None or loaded_extractor is None:
         load_artifacts()
         if loaded_model is None:
@@ -241,7 +241,7 @@ def score_listing(job: JobListingInput):
     )
 
 @app.post("/api/v1/score/batch", response_model=List[JobScoreResponse])
-def score_batch(jobs: List[JobListingInput]):
+def score_batch(jobs: List[JobListingInput]) -> List[JobScoreResponse]:
     return [score_listing(j) for j in jobs]
 
 class ATSVerifyRequest(BaseModel):
@@ -249,7 +249,7 @@ class ATSVerifyRequest(BaseModel):
     job_title: Optional[str] = ""
 
 @app.post("/api/v1/verify-ats")
-def verify_ats_endpoint(req: ATSVerifyRequest):
+def verify_ats_endpoint(req: ATSVerifyRequest) -> Dict[str, Any]:
     """Probes canonical ATS endpoints (Greenhouse, Lever, Workday) to verify requisition legitimacy."""
     return ats_prober.probe_company(req.company_name, req.job_title)
 
@@ -262,7 +262,7 @@ class CounterfactualRequest(BaseModel):
     company_completeness: float = 35.0
 
 @app.post("/api/v1/counterfactual")
-def counterfactual_endpoint(req: CounterfactualRequest):
+def counterfactual_endpoint(req: CounterfactualRequest) -> Dict[str, Any]:
     """Computes minimal viable perturbations required to achieve genuine requisition status."""
     return counterfactual_explainer.explain_counterfactuals(
         current_prob=req.current_prob,
@@ -274,7 +274,7 @@ def counterfactual_endpoint(req: CounterfactualRequest):
     )
 
 @app.get("/api/v1/syndication-graph")
-def syndication_graph_endpoint():
+def syndication_graph_endpoint() -> Dict[str, Any]:
     """Returns macro syndication network statistics, top rings, and ringleader employers."""
     df_pred_path = "data/predictions_v4.csv"
     if os.path.exists(df_pred_path) and len(syndication_graph.G) == 0:
@@ -288,7 +288,7 @@ class OpportunityCostRequest(BaseModel):
     ghost_prob: float = 0.70
 
 @app.post("/api/v1/lifecycle-telemetry")
-def lifecycle_telemetry_endpoint(req: OpportunityCostRequest):
+def lifecycle_telemetry_endpoint(req: OpportunityCostRequest) -> Dict[str, Any]:
     """Calculates requisition state stage and applicant opportunity cost."""
     stage = lifecycle_engine.classify_lifecycle_stage(req.days_live)
     cost = lifecycle_engine.compute_opportunity_cost(req.applications_count, req.days_live, req.ghost_prob)
@@ -304,7 +304,7 @@ class SafeAlternativesRequest(BaseModel):
     top_k: Optional[int] = 3
 
 @app.post("/api/v1/recommend-alternatives")
-def recommend_alternatives_endpoint(req: SafeAlternativesRequest):
+def recommend_alternatives_endpoint(req: SafeAlternativesRequest) -> List[Dict[str, Any]]:
     """Finds verified genuine, active alternative requisitions matching target title."""
     return safe_recommender.recommend_safe_alternatives(
         target_title=req.job_title,
@@ -319,7 +319,7 @@ class RecruiterAuditRequest(BaseModel):
     contact_email: Optional[str] = ""
 
 @app.post("/api/v1/audit-recruiter")
-def audit_recruiter_endpoint(req: RecruiterAuditRequest):
+def audit_recruiter_endpoint(req: RecruiterAuditRequest) -> Dict[str, Any]:
     """Audits recruiter domain, phishing signals, upfront fee extortion, and PII harvesting."""
     return recruiter_auditor.audit_contact_security(
         company_name=req.company_name,
@@ -334,8 +334,10 @@ class SalaryEstimateRequest(BaseModel):
     salary_min: Optional[float] = None
     salary_max: Optional[float] = None
 
-@app.post("/api/v1/estimate-salary")
-def estimate_salary_endpoint(req: SalaryEstimateRequest):
+@app.post(
+    "/api/v1/estimate-salary"
+)
+def estimate_salary_endpoint(req: SalaryEstimateRequest) -> Dict[str, Any]:
     """Estimates fair market median compensation and audits listed salary realism."""
     return salary_estimator.estimate_fair_compensation(
         job_title=req.job_title,
@@ -351,7 +353,7 @@ class DefensePlaybookRequest(BaseModel):
     days_live: Optional[float] = 30.0
 
 @app.post("/api/v1/defense-playbook")
-def defense_playbook_endpoint(req: DefensePlaybookRequest):
+def defense_playbook_endpoint(req: DefensePlaybookRequest) -> Dict[str, Any]:
     """Generates tactical recruiter screening interview questions and executive LinkedIn outreach."""
     questions = defense_playbook.generate_recruiter_screening_questions(
         job_title=req.job_title,
@@ -366,5 +368,3 @@ def defense_playbook_endpoint(req: DefensePlaybookRequest):
         "screening_questions": questions,
         "hiring_manager_outreach_template": outreach
     }
-
-

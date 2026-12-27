@@ -34,6 +34,13 @@ def validate_dataset(df: pd.DataFrame) -> Tuple[bool, Dict[str, Any]]:
     Validates a dataset against the production schema.
     Returns (is_valid, validation_report).
     """
+    if df is None or not isinstance(df, pd.DataFrame):
+        return False, {
+            "total_records": 0,
+            "passed": False,
+            "errors": ["Input must be a valid pandas DataFrame"]
+        }
+
     report = {
         "total_records": len(df),
         "passed": False,
@@ -56,6 +63,14 @@ def validate_dataset(df: pd.DataFrame) -> Tuple[bool, Dict[str, Any]]:
         report["passed"] = False
         failure_cases = err.failure_cases
         report["errors"] = failure_cases.to_dict(orient="records")[:10]  # sample first 10
+        return False, report
+    except pa.errors.SchemaError as err:
+        report["passed"] = False
+        report["errors"] = [str(err)]
+        return False, report
+    except Exception as err:
+        report["passed"] = False
+        report["errors"] = [f"Unexpected error during validation: {str(err)}"]
         return False, report
 
 if __name__ == "__main__":
