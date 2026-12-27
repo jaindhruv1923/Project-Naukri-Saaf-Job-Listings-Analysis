@@ -20,6 +20,22 @@ from src.features.plagiarism_detector import CrossCompanyPlagiarismDetector
 from src.features.vagueness_scorer import VaguenessScorer
 
 def run_nlp_pipeline() -> None:
+    """
+    Executes the end-to-end NLP feature engineering pipeline for job listings.
+
+    Performs semantic embedding extraction using randomized SVD, detects
+    cross-company description plagiarism and syndication, scores job description
+    vagueness and fluff, and exports all processed artifacts to data directories.
+
+    Args:
+        None
+
+    Returns:
+        None
+
+    Raises:
+        FileNotFoundError: If neither predictions_v4.csv nor the raw dataset exists.
+    """
     print("=" * 80)
     print("  NAUKRI SAAF — ADVANCED NLP FEATURE EXTRACTION & PLAGIARISM PIPELINE")
     print("=" * 80)
