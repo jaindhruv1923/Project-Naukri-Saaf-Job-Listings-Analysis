@@ -3,7 +3,9 @@
  * @param {chrome.tabs.Tab} tab
  */
 chrome.action.onClicked.addListener((tab) => {
-  chrome.sidePanel.open({ tabId: tab.id });
+  if (tab && tab.id) {
+    chrome.sidePanel.open({ tabId: tab.id });
+  }
 });
 
 // Let the side panel stay open across page navigations on supported sites.
