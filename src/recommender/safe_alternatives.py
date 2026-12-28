@@ -29,8 +29,11 @@ class SafeAlternativeRecommender:
             ]
             for p in candidate_paths:
                 if os.path.exists(p):
-                    self._corpus_df = pd.read_csv(p)
-                    break
+                    try:
+                        self._corpus_df = pd.read_csv(p)
+                        break
+                    except Exception:
+                        continue
             if self._corpus_df is None:
                 self._corpus_df = pd.DataFrame()
         return self._corpus_df
@@ -45,8 +48,11 @@ class SafeAlternativeRecommender:
         """
         Finds top-k verified genuine alternative listings with matching titles/skills.
         """
+        if not target_title or not isinstance(target_title, str):
+            return []
+
         corpus = self._get_corpus()
-        if corpus.empty:
+        if corpus is None or corpus.empty:
             return []
 
         # Filter strictly for Genuine active listings
@@ -61,17 +67,18 @@ class SafeAlternativeRecommender:
 
         # Exclude the exact same employer
         if target_company:
-            target_company_clean = target_company.lower().strip()
-            candidates = candidates[
-                candidates["company_name"].astype(str).str.lower().str.strip() != target_company_clean
-            ]
+            target_company_clean = str(target_company).lower().strip()
+            if "company_name" in candidates.columns:
+                candidates = candidates[
+                    candidates["company_name"].astype(str).str.lower().str.strip() != target_company_clean
+                ]
 
         if candidates.empty:
             return []
 
         # Tokenize target title
         target_words = set(re.findall(r"\b[a-z]{3,20}\b", target_title.lower()))
-        city_lower = str(city).lower().strip()
+        city_lower = str(city).lower().strip() if city else ""
 
         scored_candidates = []
         for _, row in candidates.iterrows():
@@ -88,8 +95,13 @@ class SafeAlternativeRecommender:
             # Transparency boost
             sal_min = row.get("salary_min")
             sal_max = row.get("salary_max")
-            sal_boost = 0.15 if sal_min and pd.notna(sal_min) else 0.0
-            fresh_boost = 0.15 if float(row.get("days_live", 20)) <= 14 else 0.0
+            sal_boost = 0.15 if sal_min is not None and pd.notna(sal_min) else 0.0
+            
+            try:
+                days_live_val = float(row.get("days_live", 20))
+            except (ValueError, TypeError):
+                days_live_val = 20.0
+            fresh_boost = 0.15 if days_live_val <= 14 else 0.0
 
             total_score = title_score + loc_boost + sal_boost + fresh_boost
 
@@ -100,10 +112,10 @@ class SafeAlternativeRecommender:
                     "company_name": str(row.get("company_name", "Enterprise Employer")),
                     "location_city": str(row.get("location_city", "Bangalore")),
                     "source": str(row.get("source", "LinkedIn")),
-                    "days_live": float(row.get("days_live", 7.0)),
-                    "salary_min": float(sal_min) if pd.notna(sal_min) else None,
-                    "salary_max": float(sal_max) if pd.notna(sal_max) else None,
-                    "ghost_prob": float(row.get(prob_col, 0.12)) if prob_col else 0.10,
+                    "days_live": days_live_val,
+                    "salary_min": float(sal_min) if sal_min is not None and pd.notna(sal_min) else None,
+                    "salary_max": float(sal_max) if sal_max is not None and pd.notna(sal_max) else None,
+                    "ghost_prob": float(row.get(prob_col, 0.12)) if prob_col and pd.notna(row.get(prob_col)) else 0.10,
                     "relevance_score": round(float(total_score), 3)
                 })
 
