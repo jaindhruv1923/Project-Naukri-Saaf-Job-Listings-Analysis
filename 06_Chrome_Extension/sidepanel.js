@@ -108,7 +108,7 @@ function showStatus(msg, isError) {
   const el = document.getElementById("ov-empty");
   el.textContent = msg;
   el.style.color = isError ? "var(--bad)" : "";
-  document.getElementById("ov-empty").classList.remove("hidden");
+  el.classList.remove("hidden");
   document.getElementById("ov-data").classList.add("hidden");
 }
 
@@ -186,12 +186,7 @@ function renderOverview() {
 }
 
 function renderMatch() {
-  if (!currentResume) {
-    document.getElementById("match-empty").classList.remove("hidden");
-    document.getElementById("match-data").classList.add("hidden");
-    return;
-  }
-  if (!currentJob || !currentJob.description) {
+  if (!currentResume || !currentJob || !currentJob.description) {
     document.getElementById("match-empty").classList.remove("hidden");
     document.getElementById("match-data").classList.add("hidden");
     return;
