@@ -31,6 +31,20 @@ def run_weak_supervision(
     output_labels_path: str = "data/weak_supervision_labels.csv",
     gold_sheet_path: str = "data/gold_labeling_sheet.csv"
 ):
+    """
+    Executes the weak supervision pipeline, trains label models, and evaluates against gold annotations.
+
+    Args:
+        dataset_path (str): Path to the raw dataset CSV file.
+        output_labels_path (str): Path where calibrated weak labels will be saved.
+        gold_sheet_path (str): Path to the human gold annotation sheet.
+
+    Returns:
+        tuple: A tuple containing summary_df (DataFrame), out_df (DataFrame), and bench_df (DataFrame or None).
+
+    Raises:
+        FileNotFoundError: If the input dataset path does not exist.
+    """
     print("=" * 75)
     print("  NAUKRI SAAF — PROGRAMMATIC WEAK SUPERVISION PIPELINE (SNORKEL PARADIGM)")
     print("=" * 75)
@@ -126,6 +140,17 @@ def run_weak_supervision(
     results = []
     
     def calc_metrics(name, y_pred, y_prob=None):
+        """
+        Calculates performance evaluation metrics against ground truth labels.
+
+        Args:
+            name (str): Name of the model or method being evaluated.
+            y_pred (array-like): Predicted binary labels.
+            y_prob (array-like, optional): Predicted probabilities.
+
+        Returns:
+            dict: Dictionary containing evaluation metrics including Kappa, F1, Precision, Recall, Accuracy, and ROC-AUC.
+        """
         acc = accuracy_score(y_true, y_pred)
         prec = precision_score(y_true, y_pred, zero_division=0)
         rec = recall_score(y_true, y_pred, zero_division=0)
