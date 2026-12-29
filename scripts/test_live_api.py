@@ -95,12 +95,15 @@ def test_via_testclient():
             all_passed = False
             print(f"         Error: {response.text[:200]}")
         else:
-            data = response.json()
-            if isinstance(data, dict):
-                sample_keys = list(data.keys())[:4]
-                print(f"         Response keys: {sample_keys}")
-            elif isinstance(data, list):
-                print(f"         Returned {len(data)} items")
+            try:
+                data = response.json()
+                if isinstance(data, dict):
+                    sample_keys = list(data.keys())[:4]
+                    print(f"         Response keys: {sample_keys}")
+                elif isinstance(data, list):
+                    print(f"         Returned {len(data)} items")
+            except Exception as err:
+                print(f"         Warning: Failed to parse JSON response: {err}")
 
     print("\n" + ("=" * 80))
     if all_passed:
@@ -111,4 +114,6 @@ def test_via_testclient():
     return all_passed
 
 if __name__ == "__main__":
-    test_via_testclient()
+    success = test_via_testclient()
+    if not success:
+        sys.exit(1)
