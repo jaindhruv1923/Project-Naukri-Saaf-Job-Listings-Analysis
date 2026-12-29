@@ -36,9 +36,8 @@ def lf_fresh_active_posting(row) -> int:
     """Vouch for fresh postings (< 14 days old) with reasonable detail."""
     days = row.get("days_live", 0)
     words = row.get("description_length_words", 0)
-    if pd.notna(days) and pd.notna(words):
-        if days <= 14 and words >= 150:
-            return GENUINE
+    if pd.notna(days) and pd.notna(words) and days <= 14 and words >= 150:
+        return GENUINE
     return ABSTAIN
 
 def lf_contact_bypass(row) -> int:
@@ -54,9 +53,8 @@ def lf_transparent_compensation(row) -> int:
     """Vouch for listings that disclose realistic salary bands."""
     sal_num = row.get("salary_disclosed_num", 0)
     sal_ratio = row.get("salary_range_ratio", 3.0)
-    if sal_num == 1:
-        if pd.notna(sal_ratio) and sal_ratio <= 2.2:
-            return GENUINE
+    if sal_num == 1 and pd.notna(sal_ratio) and sal_ratio <= 2.2:
+        return GENUINE
     return ABSTAIN
 
 def lf_suspicious_salary_spread(row) -> int:
@@ -88,9 +86,8 @@ def lf_detailed_verified_enterprise(row) -> int:
     rating = row.get("glassdoor_rating", 0)
     comp = row.get("company_data_completeness_score", 0)
     
-    if pd.notna(words) and words > 350:
-        if (pd.notna(rating) and rating >= 3.8) or (pd.notna(comp) and comp >= 65):
-            return GENUINE
+    if pd.notna(words) and words > 350 and ((pd.notna(rating) and rating >= 3.8) or (pd.notna(comp) and comp >= 65)):
+        return GENUINE
     return ABSTAIN
 
 def lf_high_urgency_pressure(row) -> int:
