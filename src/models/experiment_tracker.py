@@ -21,13 +21,16 @@ class LocalExperimentTracker:
     @staticmethod
     def compute_file_hash(filepath: str) -> str:
         """Computes SHA256 hash of a dataset to guarantee lineage."""
-        if not os.path.exists(filepath):
+        if not filepath or not isinstance(filepath, str) or not os.path.isfile(filepath):
             return "file_not_found"
-        sha256 = hashlib.sha256()
-        with open(filepath, "rb") as f:
-            while chunk := f.read(8192):
-                sha256.update(chunk)
-        return sha256.hexdigest()
+        try:
+            sha256 = hashlib.sha256()
+            with open(filepath, "rb") as f:
+                while chunk := f.read(8192):
+                    sha256.update(chunk)
+            return sha256.hexdigest()
+        except OSError:
+            return "file_not_found"
 
     def log_run(
         self,
