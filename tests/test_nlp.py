@@ -71,6 +71,10 @@ def test_cross_company_plagiarism_detector():
     detector = CrossCompanyPlagiarismDetector(similarity_threshold=0.85)
     results = detector.detect(df, embeds)
     
+    # Defensive guard to ensure results are returned properly
+    assert results is not None
+    assert not results.empty
+
     # Job 1 and Job 2 are different companies with identical text -> must be flagged
     assert results.loc[results["listing_id"] == "job_1", "is_syndicated_description"].iloc[0] == 1
     assert results.loc[results["listing_id"] == "job_2", "is_syndicated_description"].iloc[0] == 1
@@ -90,6 +94,8 @@ def test_vagueness_scorer():
     tech_res = scorer.score_text(tech_text)
     buzz_res = scorer.score_text(buzzword_text)
     
+    assert tech_res is not None
+    assert buzz_res is not None
     assert tech_res["concrete_tech_density"] > buzz_res["concrete_tech_density"]
     assert buzz_res["buzzword_density"] > tech_res["buzzword_density"]
     assert buzz_res["jd_vagueness_index"] > tech_res["jd_vagueness_index"]
