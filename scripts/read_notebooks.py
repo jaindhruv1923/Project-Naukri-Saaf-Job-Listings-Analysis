@@ -26,5 +26,6 @@ def print_nb(path):
             for l in lines[:2]:
                 print(f"       {l[:100]}")
 
-print_nb('03_ML_Pipeline_and_Models/Naukri_Saaf_ML_Pipeline_v3_1_FINAL.ipynb')
-print_nb('03_ML_Pipeline_and_Models/Naukri_Saaf_ML_Pipeline_v4_PRODUCTION.ipynb')
+if __name__ == '__main__':
+    print_nb('03_ML_Pipeline_and_Models/Naukri_Saaf_ML_Pipeline_v3_1_FINAL.ipynb')
+    print_nb('03_ML_Pipeline_and_Models/Naukri_Saaf_ML_Pipeline_v4_PRODUCTION.ipynb')
