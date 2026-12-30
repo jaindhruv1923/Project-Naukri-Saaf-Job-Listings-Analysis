@@ -10,13 +10,32 @@ import numpy as np
 import pandas as pd
 
 class PlattCalibrator:
+    """Performs Platt scaling to calibrate raw probability predictions using logistic regression on logits."""
+
     def __init__(self, max_iter: int = 150, lr: float = 0.05):
+        """
+        Initializes the PlattCalibrator.
+
+        Args:
+            max_iter (int): Maximum number of gradient descent iterations.
+            lr (int): Learning rate for gradient descent.
+        """
         self.max_iter = max_iter
         self.lr = lr
         self.a = 1.0
         self.b = 0.0
 
     def fit(self, probs: np.ndarray, y: np.ndarray) -> "PlattCalibrator":
+        """
+        Fits the scaling parameters A and B using gradient descent.
+
+        Args:
+            probs (np.ndarray): Raw uncalibrated probabilities.
+            y (np.ndarray): Ground truth binary labels.
+
+        Returns:
+            PlattCalibrator: The fitted instance.
+        """
         # Convert raw probabilities to log-odds (logits)
         eps = 1e-4
         p_clipped = np.clip(probs, eps, 1.0 - eps)
@@ -41,6 +60,15 @@ class PlattCalibrator:
         return self
 
     def predict_proba(self, probs: np.ndarray) -> np.ndarray:
+        """
+        Applies the fitted Platt scaling parameters to compute calibrated probabilities.
+
+        Args:
+            probs (np.ndarray): Raw uncalibrated probabilities.
+
+        Returns:
+            np.ndarray: Calibrated probabilities.
+        """
         eps = 1e-4
         p_clipped = np.clip(probs, eps, 1.0 - eps)
         logits = np.log(p_clipped / (1.0 - p_clipped))
@@ -48,6 +76,17 @@ class PlattCalibrator:
         return np.where(lin >= 0, 1.0 / (1.0 + np.exp(-lin)), np.exp(lin) / (1.0 + np.exp(lin)))
 
 def compute_calibration_metrics(y_true: np.ndarray, probs_raw: np.ndarray, probs_cal: np.ndarray) -> dict:
+    """
+    Computes calibration metrics including Brier score and Expected Calibration Error (ECE).
+
+    Args:
+        y_true (np.ndarray): Ground truth binary labels.
+        probs_raw (np.ndarray): Raw uncalibrated probabilities.
+        probs_cal (np.ndarray): Calibrated probabilities.
+
+    Returns:
+        dict: Dictionary containing raw and calibrated Brier scores, improvement percentage, and ECE values.
+    """
     brier_raw = np.mean((probs_raw - y_true)**2)
     brier_cal = np.mean((probs_cal - y_true)**2)
     

@@ -60,6 +60,16 @@ class VaguenessScorer:
         }
 
     def score_text(self, text: str) -> dict:
+        """Quantifies syntactic and semantic vagueness metrics for a single job description.
+
+        Args:
+            text (str): The job description text to analyze.
+
+        Returns:
+            dict: A dictionary containing metric floats including concrete_tech_density,
+                buzzword_density, concrete_to_vague_verb_ratio, bullet_point_density,
+                and jd_vagueness_index.
+        """
         if not isinstance(text, str) or not text.strip():
             return {
                 "concrete_tech_density": 0.0,
@@ -120,6 +130,15 @@ class VaguenessScorer:
         }
 
     def score_dataframe(self, df: pd.DataFrame, text_col: str = "job_description") -> pd.DataFrame:
+        """Computes vagueness metrics across an entire dataframe of job listings.
+
+        Args:
+            df (pd.DataFrame): DataFrame containing listing identifiers and job description text.
+            text_col (str): Column name representing the job description text.
+
+        Returns:
+            pd.DataFrame: DataFrame containing listing IDs and calculated vagueness scores.
+        """
         results = [self.score_text(t) for t in df[text_col]]
         res_df = pd.DataFrame(results)
         res_df.insert(0, "listing_id", df["listing_id"].values)
