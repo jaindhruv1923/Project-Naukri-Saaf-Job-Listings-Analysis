@@ -12,6 +12,7 @@ def test_health_endpoint():
     response = client.get("/health")
     assert response.status_code == 200
     data = response.json()
+    assert data is not None, "Health response data is None"
     assert data["status"] == "healthy"
     assert data["version"] == "4.0.0"
 
@@ -19,6 +20,7 @@ def test_model_info_endpoint():
     response = client.get("/api/v1/model-info")
     assert response.status_code == 200
     data = response.json()
+    assert data is not None, "Model info response data is None"
     assert "calibration_method" in data
     assert "training_data_size" in data
 
@@ -37,6 +39,7 @@ def test_score_single_listing():
     response = client.post("/api/v1/score", json=payload)
     assert response.status_code == 200
     data = response.json()
+    assert data is not None, "Score response data is None"
     assert "calibrated_ghost_prob" in data
     assert 0.0 <= data["calibrated_ghost_prob"] <= 1.0
     assert data["risk_status"] in ["Genuine", "Suspect", "Ghost"]
@@ -65,6 +68,7 @@ def test_score_batch_listings():
     response = client.post("/api/v1/score/batch", json=jobs)
     assert response.status_code == 200
     data = response.json()
+    assert data is not None, "Batch score response data is None"
     assert len(data) == 2
     assert data[0]["listing_id"] == "job_a"
     assert data[1]["listing_id"] == "job_b"
