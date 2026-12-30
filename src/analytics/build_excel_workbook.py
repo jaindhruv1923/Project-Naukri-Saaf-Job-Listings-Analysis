@@ -36,8 +36,14 @@ def create_executive_workbook():
     pred_path = "data/predictions_v4.csv"
     age_path = "data/listing_age_distribution.csv"
     
-    df_pred = pd.read_csv(pred_path)
-    df_age = pd.read_csv(age_path) if os.path.exists(age_path) else pd.DataFrame()
+    with open(pred_path, "r", encoding="utf-8") as f:
+        df_pred = pd.read_csv(f)
+    
+    if os.path.exists(age_path):
+        with open(age_path, "r", encoding="utf-8") as f:
+            df_age = pd.read_csv(f)
+    else:
+        df_age = pd.DataFrame()
     
     wb = openpyxl.Workbook()
     wb.remove(wb.active)  # Remove default sheet
