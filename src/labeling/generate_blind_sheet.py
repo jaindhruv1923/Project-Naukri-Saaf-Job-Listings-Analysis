@@ -32,23 +32,24 @@ df_gd = pd.read_csv("01_Datasets_Raw_Scrapes/dataset_glassdoor-jobs-scraper-remo
 df_in = pd.read_csv("01_Datasets_Raw_Scrapes/dataset_indeed-job-scraper_2026-07-07_06-48-09-041.csv")
 df_li = pd.read_csv("01_Datasets_Raw_Scrapes/dataset_linkedin-job-scraper_2026-07-07_06-26-12-651.csv")
 
-# Map URLs
-gd_map = {}
-for _, row in df_gd.iterrows():
-    url = str(row.get("jobUrl", ""))
-    if "jl=" in url:
-        jl_id = url.split("jl=")[-1].split("&")[0]
-        gd_map["GD" + jl_id] = url
 
-in_map = {}
-for _, row in df_in.iterrows():
-    url = str(row.get("jobUrl", ""))
-    if "jk=" in url:
-        jk_id = url.split("jk=")[-1].split("&")[0]
-        in_map["IN" + jk_id] = url
+def extract_url_map(df: pd.DataFrame, param_key: str, prefix: str) -> dict:
+    """Extract a mapping of prefixed IDs to job URLs from raw scrape DataFrames."""
+    url_map = {}
+    for row in df.to_dict(orient="records"):
+        url = str(row.get("jobUrl", ""))
+        if param_key in url:
+            param_id = url.split(param_key)[-1].split("&")[0]
+            url_map[f"{prefix}{param_id}"] = url
+    return url_map
+
+
+# Map URLs
+gd_map = extract_url_map(df_gd, "jl=", "GD")
+in_map = extract_url_map(df_in, "jk=", "IN")
 
 li_map = {}
-for _, row in df_li.iterrows():
+for row in df_li.to_dict(orient="records"):
     url = str(row.get("jobUrl", ""))
     job_id = str(row.get("jobId", ""))
     if job_id and job_id != "nan":
