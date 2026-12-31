@@ -44,6 +44,7 @@ describe('Naukri Saaf NLP Module Tests', () => {
     it('returns 0 for empty or stopwords-only strings', () => {
       assert.strictEqual(cosineSimilarity('', 'hello'), 0);
       assert.strictEqual(cosineSimilarity('the and is', 'in on at'), 0);
+      assert.strictEqual(cosineSimilarity(null, undefined), 0);
     });
 
     it('calculates partial similarity accurately', () => {
@@ -65,9 +66,9 @@ describe('Naukri Saaf NLP Module Tests', () => {
       assert.ok(skills.includes('Machine Learning'));
     });
 
-    it('returns empty array when no skills match', () => {
-      const skills = extractSkills('Generic text with no technical terms.');
-      assert.deepStrictEqual(skills, []);
+    it('returns empty array when no skills match or input is null', () => {
+      assert.deepStrictEqual(extractSkills('Generic text with no technical terms.'), []);
+      assert.deepStrictEqual(extractSkills(null), []);
     });
   });
 
