@@ -22,6 +22,11 @@ def test_platt_calibrator_bounds_and_monotonicity():
     # 2. Monotonicity: higher raw risk produces higher calibrated risk
     assert np.all(np.diff(cal_probs) >= 0)
 
+def test_platt_calibrator_empty_inputs():
+    calibrator = PlattCalibrator()
+    with pytest.raises(ValueError):
+        calibrator.fit(np.array([]), np.array([]))
+
 def test_calibration_metrics_brier_and_ece():
     y_true = np.array([0, 0, 1, 1])
     y_raw = np.array([0.1, 0.2, 0.8, 0.9])
