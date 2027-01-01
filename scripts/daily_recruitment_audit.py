@@ -14,11 +14,10 @@ The check set was labelled by a second set of rules, not by people (see README),
 show agreement between rule sets. They are not accuracy against real ghost jobs. No model is retrained.
 """
 
-import os
-import sys
+import csv
+import hashlib
 import json
 import time
-import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -30,7 +29,6 @@ LEDGER_FILE = DOCS_DIR / "telemetry_ledger.json"
 AUDIT_MD = DOCS_DIR / "DAILY_RECRUITMENT_AUDIT.md"
 
 def benchmark_classifier():
-    import csv
     start = time.perf_counter()
     data = BASE_DIR / "data"
     with open(data / "gold_evaluation_results.csv", newline="", encoding="utf-8") as f:
@@ -56,11 +54,9 @@ def run_audit():
     
     bench = benchmark_classifier()
     
-    # Compute SHA-256 digest
     raw_payload = f"{ts}|{bench['postings_evaluated']}|{bench['snorkel_kappa']}|{bench['roc_auc_score']}"
     entry_hash = hashlib.sha256(raw_payload.encode()).hexdigest()[:16]
     
-    # Update Ledger
     ledger = []
     if LEDGER_FILE.exists():
         try:
@@ -79,7 +75,6 @@ def run_audit():
     ledger.insert(0, ledger_entry)
     LEDGER_FILE.write_text(json.dumps(ledger[:50], indent=2), encoding="utf-8")
     
-    # Update Markdown
     md_header = """# Naukri Saaf: Daily Results Check
 
 A daily check that the published result files are present and readable, with the figures they hold. It does not retrain any model. The 180-listing check set was labelled by a second set of rules, not by people, so these are agreement figures. Rows dated before 2026-12-15 came from an earlier script that wrote fixed values (ROC-AUC 0.92); they were not measured.
