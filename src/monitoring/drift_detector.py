@@ -85,7 +85,7 @@ def run_drift_monitoring(baseline_df: pd.DataFrame, incoming_df: pd.DataFrame) -
     """
     Runs complete PSI drift audit across features and predictions.
     """
-    report = {
+    report: Dict[str, Any] = {
         "baseline_sample_size": len(baseline_df),
         "incoming_sample_size": len(incoming_df),
         "features": {},
