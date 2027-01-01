@@ -15,11 +15,11 @@ import networkx as nx
 from typing import Dict, Any, List, Tuple
 
 class RecruitmentSyndicationGraph:
-    def __init__(self, similarity_threshold: float = 0.80):
-        self.similarity_threshold = similarity_threshold
-        self.G = nx.Graph()
-        self.communities = []
-        self.centrality_scores = {}
+    def __init__(self, similarity_threshold: float = 0.80) -> None:
+        self.similarity_threshold: float = similarity_threshold
+        self.G: nx.Graph = nx.Graph()
+        self.communities: List[List[str]] = []
+        self.centrality_scores: Dict[str, float] = {}
 
     def build_from_dataframe(self, df: pd.DataFrame) -> nx.Graph:
         """
