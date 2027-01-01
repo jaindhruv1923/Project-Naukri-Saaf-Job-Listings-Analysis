@@ -30,7 +30,8 @@ def compute_age_distribution():
     df = pd.read_csv(data_path)
     print(f"Loaded {len(df):,} listings for age distribution profiling.")
     
-    days = pd.to_numeric(df.get("days_live"), errors="coerce").dropna()
+    df["days_live_num"] = pd.to_numeric(df.get("days_live"), errors="coerce")
+    days = df["days_live_num"].dropna()
     
     overall_stats = {
         "Cohort Category": "Overall",
@@ -50,7 +51,7 @@ def compute_age_distribution():
     portal_col = "source" if "source" in df.columns else "job_portal"
     if portal_col in df.columns:
         for portal in ["Glassdoor", "Indeed", "LinkedIn"]:
-            subset = df[df[portal_col] == portal]["days_live"].dropna()
+            subset = df.loc[df[portal_col] == portal, "days_live_num"].dropna()
             if len(subset) == 0: continue
             records.append({
                 "Cohort Category": "Platform",
@@ -67,7 +68,7 @@ def compute_age_distribution():
     # By salary disclosure
     has_sal = df["salary_disclosed"] == "Yes" if "salary_disclosed" in df.columns else df["salary_max"].notna()
     for name, mask in [("Salary Disclosed", has_sal), ("Salary Hidden/Missing", ~has_sal)]:
-        subset = df[mask]["days_live"].dropna()
+        subset = df.loc[mask, "days_live_num"].dropna()
         if len(subset) == 0: continue
         records.append({
             "Cohort Category": "Salary Disclosure",
