@@ -19,6 +19,15 @@ sys.path.insert(0, os.path.abspath("."))
 from src.agent.verifier import ListingVerificationAgent
 
 def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
+    """Compute classification metrics including accuracy, F1, precision, recall, and Cohen's Kappa.
+
+    Args:
+        y_true (np.ndarray): Array of true binary labels.
+        y_pred (np.ndarray): Array of predicted binary labels.
+
+    Returns:
+        Dict[str, float]: Dictionary containing rounded performance metrics.
+    """
     tp = int(np.sum((y_true == 1) & (y_pred == 1)))
     fp = int(np.sum((y_true == 0) & (y_pred == 1)))
     fn = int(np.sum((y_true == 1) & (y_pred == 0)))
@@ -45,6 +54,14 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
     }
 
 def run_agent_benchmark() -> None:
+    """Execute the end-to-end evaluation benchmark comparing the autonomous agent and ML model.
+
+    Loads holdout gold standard listings, runs investigations, computes metrics,
+    saves CSV results, and prints exemplar forensic reports.
+
+    Returns:
+        None
+    """
     print("=" * 80)
     print("  NAUKRI SAAF — AGENT BENCHMARK ON 180 HOLDOUT GOLD LISTINGS")
     print("=" * 80)
