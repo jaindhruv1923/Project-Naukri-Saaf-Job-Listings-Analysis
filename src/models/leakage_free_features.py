@@ -46,6 +46,16 @@ class LeakageFreeFeatureExtractor(BaseEstimator, TransformerMixin):
         self.train_overall_salary_median_ = 0.0
 
     def fit(self, X: pd.DataFrame, y=None):
+        """
+        Fits the transformer by calculating training-fold statistics.
+
+        Args:
+            X (pd.DataFrame): Training data containing job listings features.
+            y (array-like, optional): Target labels. Defaults to None.
+
+        Returns:
+            LeakageFreeFeatureExtractor: The fitted instance.
+        """
         df = X.copy()
         
         df["_key"] = df["company_name"].astype(str).str.lower().str.strip() + "||" + \
@@ -70,6 +80,15 @@ class LeakageFreeFeatureExtractor(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """
+        Transforms input data by extracting leakage-free features using training priors.
+
+        Args:
+            X (pd.DataFrame): Dataframe containing job listings to transform.
+
+        Returns:
+            pd.DataFrame: Extracted numerical features.
+        """
         df = X.copy()
         feats = pd.DataFrame(index=df.index)
         
@@ -165,4 +184,10 @@ class LeakageFreeFeatureExtractor(BaseEstimator, TransformerMixin):
         return feats.fillna(0.0)
 
     def get_feature_names_out(self):
+        """
+        Gets the output feature names.
+
+        Returns:
+            list: List of generated feature names.
+        """
         return self.feature_names_

@@ -19,10 +19,11 @@ function findByHeadingText(headingText) {
   // up to the next heading-like element. Works for LinkedIn's split-pane
   // job-search-results view, where class names are less stable than the
   // standalone /jobs/view/ page.
+  const targetText = headingText.toLowerCase();
   const headings = Array.from(document.querySelectorAll("h1, h2, h3, strong, b"));
-  const heading = headings.find((h) => text(h).toLowerCase() === headingText.toLowerCase());
+  const heading = headings.find((h) => text(h).toLowerCase() === targetText);
   if (!heading) return "";
-  let node = heading.closest("section, div") || heading.parentElement;
+  const node = heading.closest("section, div") || heading.parentElement;
   return node ? text(node) : "";
 }
 
@@ -47,7 +48,7 @@ function scrapeLinkedIn() {
     ".jobs-unified-top-card__primary-description",
     ".topcard__flavor-row"
   ]);
-  let desc = firstMatch([
+  const desc = firstMatch([
     "#job-details",
     ".jobs-description__content",
     ".jobs-box__html-content",
