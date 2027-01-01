@@ -18,7 +18,18 @@ GENUINE = 0
 GHOST = 1
 
 def compute_lf_summary(L: np.ndarray, lf_names: list) -> pd.DataFrame:
-    """Computes Coverage, Overlap, and Conflict statistics for each LF."""
+    """Computes Coverage, Overlap, and Conflict statistics for each LF.
+
+    Args:
+        L (np.ndarray): Label matrix of shape (n_samples, n_lfs).
+        lf_names (list): List of labeling function names.
+
+    Returns:
+        pd.DataFrame: Summary DataFrame containing LF statistics.
+
+    Raises:
+        ValueError: If L is not 2-dimensional or lf_names length does not match L columns.
+    """
     L = np.asarray(L)
     if L.ndim != 2:
         raise ValueError("Label matrix L must be 2-dimensional.")
@@ -76,6 +87,17 @@ class MajorityVoteModel:
         self.prior = prior
 
     def predict_proba(self, L: np.ndarray) -> np.ndarray:
+        """Predicts class probabilities using unweighted majority vote.
+
+        Args:
+            L (np.ndarray): Label matrix of shape (n_samples, n_lfs).
+
+        Returns:
+            np.ndarray: Array of predicted probabilities.
+
+        Raises:
+            ValueError: If L is not 2-dimensional.
+        """
         L = np.asarray(L)
         if L.ndim != 2:
             raise ValueError("Label matrix L must be 2-dimensional.")
@@ -96,6 +118,7 @@ class MajorityVoteModel:
         return probs
 
     def predict(self, L: np.ndarray, threshold: float = 0.5) -> np.ndarray:
+        """Predicts binary labels based on a probability threshold."""
         return (self.predict_proba(L) >= threshold).astype(int)
 
 
@@ -115,6 +138,17 @@ class GenerativeLabelModel:
         self.weights = np.zeros(n_lfs)
 
     def fit(self, L: np.ndarray) -> "GenerativeLabelModel":
+        """Fits the generative model using EM over the label matrix L.
+
+        Args:
+            L (np.ndarray): Label matrix of shape (n_samples, n_lfs).
+
+        Returns:
+            GenerativeLabelModel: Fitted model instance.
+
+        Raises:
+            ValueError: If L is not 2-dimensional or n_lfs does not match.
+        """
         L = np.asarray(L)
         if L.ndim != 2:
             raise ValueError("Label matrix L must be 2-dimensional.")
@@ -164,6 +198,17 @@ class GenerativeLabelModel:
         return self
 
     def predict_proba(self, L: np.ndarray) -> np.ndarray:
+        """Predicts calibrated posterior probabilities P(Y = 1 | L).
+
+        Args:
+            L (np.ndarray): Label matrix of shape (n_samples, n_lfs).
+
+        Returns:
+            np.ndarray: Array of predicted probabilities.
+
+        Raises:
+            ValueError: If L is not 2-dimensional or n_lfs does not match.
+        """
         L = np.asarray(L)
         if L.ndim != 2:
             raise ValueError("Label matrix L must be 2-dimensional.")
@@ -187,4 +232,5 @@ class GenerativeLabelModel:
         return probs
 
     def predict(self, L: np.ndarray, threshold: float = 0.50) -> np.ndarray:
+        """Predicts binary labels using the fitted generative model."""
         return (self.predict_proba(L) >= threshold).astype(int)
