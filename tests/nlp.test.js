@@ -69,6 +69,17 @@ describe('Naukri Saaf NLP Module Tests', () => {
       const skills = extractSkills('Generic text with no technical terms.');
       assert.deepStrictEqual(skills, []);
     });
+
+    it('returns empty array for null or undefined inputs', () => {
+      assert.deepStrictEqual(extractSkills(null), []);
+      assert.deepStrictEqual(extractSkills(undefined), []);
+    });
+
+    it('matches padded terms like R and BI correctly', () => {
+      const skills = extractSkills('Seeking r programming expertise and bi reporting');
+      assert.ok(skills.includes('R'));
+      assert.ok(skills.includes('Business Intelligence'));
+    });
   });
 
   describe('compareSkills', () => {
@@ -89,6 +100,16 @@ describe('Naukri Saaf NLP Module Tests', () => {
       assert.ok(comparisonResult.missing.includes('Tableau'));
       assert.ok(comparisonResult.missing.includes('Machine Learning'));
       assert.ok(!comparisonResult.missing.includes('Python'));
+    });
+
+    it('handles null, undefined, or empty inputs gracefully', () => {
+      const comparisonResult = compareSkills(null, undefined);
+      assert.deepStrictEqual(comparisonResult, {
+        jdSkills: [],
+        resumeSkills: [],
+        have: [],
+        missing: []
+      });
     });
   });
 

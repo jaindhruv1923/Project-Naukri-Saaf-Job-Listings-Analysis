@@ -20,8 +20,8 @@ sys.path.insert(0, os.path.abspath("."))
 from src.features.text_embeddings import DenseSemanticEncoder
 
 # Preload static historical lookups
-RAW_DATA_PATH = "01_Datasets_Raw_Scrapes/naukri_saaf_v3_dataset.csv"
-PRED_PATH = "data/predictions_v4.csv"
+RAW_DATA_PATH = os.path.join("01_Datasets_Raw_Scrapes", "naukri_saaf_v3_dataset.csv")
+PRED_PATH = os.path.join("data", "predictions_v4.csv")
 
 _corpus_df = None
 _model = None
@@ -38,12 +38,12 @@ def _get_corpus():
 def _get_models():
     global _model, _calibrator, _extractor
     if _model is None:
-        m_dir = "outputs/models"
-        with open(f"{m_dir}/best_model_v4.pkl", "rb") as f:
+        m_dir = os.path.join("outputs", "models")
+        with open(os.path.join(m_dir, "best_model_v4.pkl"), "rb") as f:
             _model = pickle.load(f)
-        with open(f"{m_dir}/calibrator_v4.pkl", "rb") as f:
+        with open(os.path.join(m_dir, "calibrator_v4.pkl"), "rb") as f:
             _calibrator = pickle.load(f)
-        with open(f"{m_dir}/feature_extractor_v4.pkl", "rb") as f:
+        with open(os.path.join(m_dir, "feature_extractor_v4.pkl"), "rb") as f:
             _extractor = pickle.load(f)
     return _model, _calibrator, _extractor
 
@@ -52,6 +52,9 @@ def ml_scorer_tool(job: Dict[str, Any]) -> Dict[str, Any]:
     """Runs the trained ML pipeline to predict calibrated ghost probability."""
     clf, cal, fe = _get_models()
     
+    days_live_val = job.get("days_live")
+    days_live = float(days_live_val) if days_live_val is not None else 14.0
+    
     input_df = pd.DataFrame([{
         "listing_id": job.get("listing_id", "query_01"),
         "job_title": job.get("job_title", job.get("title", "")),
@@ -59,7 +62,7 @@ def ml_scorer_tool(job: Dict[str, Any]) -> Dict[str, Any]:
         "company_name": job.get("company_name", "Unknown"),
         "source": job.get("source", "LinkedIn"),
         "description_text": job.get("description_text", ""),
-        "days_live": float(job.get("days_live", 14.0)),
+        "days_live": days_live,
         "salary_min": job.get("salary_min"),
         "salary_max": job.get("salary_max"),
         "location_city": job.get("location_city", "Bangalore"),
@@ -76,7 +79,7 @@ def ml_scorer_tool(job: Dict[str, Any]) -> Dict[str, Any]:
     
     # Identify top SHAP driver
     top_driver = "description_length_words"
-    if float(job.get("days_live", 14.0)) > 60:
+    if days_live > 60:
         top_driver = "listing_age_bucket"
     elif job.get("salary_max") is None or pd.isna(job.get("salary_max")):
         top_driver = "salary_disclosed_num"
