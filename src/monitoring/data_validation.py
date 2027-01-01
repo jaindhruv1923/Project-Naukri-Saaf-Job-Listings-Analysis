@@ -32,7 +32,17 @@ job_listing_schema = DataFrameSchema(
 def validate_dataset(df: pd.DataFrame) -> Tuple[bool, Dict[str, Any]]:
     """
     Validates a dataset against the production schema.
-    Returns (is_valid, validation_report).
+
+    Args:
+        df (pd.DataFrame): The pandas DataFrame containing job listings to validate.
+
+    Returns:
+        Tuple[bool, Dict[str, Any]]: A tuple where the first element is a boolean
+            indicating overall validation success, and the second element is a dictionary
+            containing detailed validation metrics, record counts, and error summaries.
+
+    Raises:
+        None: Exceptions from Pandera schema validation are caught internally and logged in the report.
     """
     if df is None or not isinstance(df, pd.DataFrame):
         return False, {
