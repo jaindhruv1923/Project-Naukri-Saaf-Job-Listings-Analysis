@@ -116,7 +116,8 @@ All employer-level historical statistics and target encodings are computed stric
 extractor = LeakageFreeFeatureExtractor()
 X, y, groups = extractor.fit_transform(df_canonical)
 print(f"Engineered Feature Matrix X: {X.shape[0]} listings, {X.shape[1]} features")
-print(f"Number of Unique Employer Groups: {len(np.unique(groups))}")
+unique_groups = set(groups)
+print(f"Number of Unique Employer Groups: {len(unique_groups)}")
 print(f"Target Label Mean (P(Ghost)): {y.mean():.4f}")""")
 
     # Section 5: GroupKFold & Pure-NumPy Classifiers
