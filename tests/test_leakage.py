@@ -56,8 +56,8 @@ def test_group_kfold_no_company_overlap():
     folds = run_group_kfold(mock_df, mock_df["target"].values, n_splits=5, seed=42)
     assert len(folds) == 5
     
-    for tr_idx, val_idx in folds:
-        tr_comps = set(mock_df.iloc[tr_idx]["company_name"].str.lower())
-        val_comps = set(mock_df.iloc[val_idx]["company_name"].str.lower())
-        overlap = tr_comps.intersection(val_comps)
+    for train_indices, val_indices in folds:
+        train_companies = set(mock_df.iloc[train_indices]["company_name"].str.lower())
+        val_companies = set(mock_df.iloc[val_indices]["company_name"].str.lower())
+        overlap = train_companies.intersection(val_companies)
         assert len(overlap) == 0, f"Found leaking overlapping companies in fold: {overlap}"

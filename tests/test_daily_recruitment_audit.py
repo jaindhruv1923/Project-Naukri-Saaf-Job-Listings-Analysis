@@ -14,16 +14,16 @@ from scripts.daily_recruitment_audit import benchmark_classifier, run_audit
 class TestDailyRecruitmentAudit(unittest.TestCase):
 
     def test_benchmark_classifier(self):
-        res = benchmark_classifier()
-        self.assertIn("postings_evaluated", res)
-        self.assertGreater(res["postings_evaluated"], 2000)
-        self.assertIn("flagged_ghost_listings", res)
-        self.assertIn("snorkel_kappa", res)
-        self.assertAlmostEqual(res["snorkel_kappa"], 0.589, places=3)
-        self.assertIn("roc_auc_score", res)
-        self.assertAlmostEqual(res["roc_auc_score"], 0.932, places=3)
-        self.assertIn("inference_latency_ms", res)
-        self.assertIsInstance(res["inference_latency_ms"], float)
+        results = benchmark_classifier()
+        self.assertIn("postings_evaluated", results)
+        self.assertGreater(results["postings_evaluated"], 2000)
+        self.assertIn("flagged_ghost_listings", results)
+        self.assertIn("snorkel_kappa", results)
+        self.assertAlmostEqual(results["snorkel_kappa"], 0.589, places=3)
+        self.assertIn("roc_auc_score", results)
+        self.assertAlmostEqual(results["roc_auc_score"], 0.932, places=3)
+        self.assertIn("inference_latency_ms", results)
+        self.assertIsInstance(results["inference_latency_ms"], float)
 
     @patch("scripts.daily_recruitment_audit.LEDGER_FILE")
     @patch("scripts.daily_recruitment_audit.AUDIT_MD")
@@ -33,10 +33,10 @@ class TestDailyRecruitmentAudit(unittest.TestCase):
 
         md_store = {"text": ""}
 
-        def md_write(content, encoding=None):
+        def md_write(content, *args, **kwargs):
             md_store["text"] = content
 
-        def md_read(encoding=None):
+        def md_read(*args, **kwargs):
             return md_store["text"]
 
         mock_audit_md.write_text.side_effect = md_write
