@@ -25,12 +25,14 @@ client = TestClient(app)
 def test_ats_prober_enterprise_and_agency():
     # Enterprise authenticated ATS
     res_uber = ats_prober.probe_company("Uber", "Data Scientist")
+    assert isinstance(res_uber, dict)
     assert res_uber["is_grounded"] is True
     assert res_uber["grounding_confidence"] >= 0.80
     assert "Greenhouse" in res_uber["ats_provider"]
 
     # Third-party agency
     res_agency = ats_prober.probe_company("Apex Staffing & Recruitment Solutions", "Java Developer")
+    assert isinstance(res_agency, dict)
     assert res_agency["is_grounded"] is False
     assert res_agency["grounding_confidence"] <= 0.40
     assert "Third-Party" in res_agency["verification_status"]
@@ -155,7 +157,9 @@ def test_defense_playbook_engine():
         company_name="Acme Corp",
         days_live=45.0
     )
+    assert isinstance(qs, list)
     assert len(qs) == 5
+    assert isinstance(qs[0], dict)
     assert "green_flag_answer" in qs[0]
     assert "red_flag_answer" in qs[0]
 
@@ -163,6 +167,7 @@ def test_defense_playbook_engine():
         job_title="Backend Engineer",
         company_name="Acme Corp"
     )
+    assert isinstance(outreach, str)
     assert "Acme Corp" in outreach
     assert "Backend Engineer" in outreach
 

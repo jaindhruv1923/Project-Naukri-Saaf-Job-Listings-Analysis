@@ -7,9 +7,9 @@ import sys
 import subprocess
 
 if __name__ == "__main__":
-    script_path = os.path.join(os.path.dirname(__file__), "scripts", "test_live_api.py")
-    if not os.path.isfile(script_path):
-        sys.stderr.write(f"Error: Target script not found at {script_path}\n")
+    target_script = os.path.join(os.path.dirname(__file__), "scripts", "test_live_api.py")
+    if not os.path.isfile(target_script):
+        sys.stderr.write(f"Error: Target script not found at {target_script}\n")
         sys.exit(1)
-    result = subprocess.run([sys.executable, script_path, *sys.argv[1:]])
-    sys.exit(result.returncode)
+    execution_result = subprocess.run([sys.executable, target_script, *sys.argv[1:]])
+    sys.exit(execution_result.returncode)
