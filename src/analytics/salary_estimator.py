@@ -6,7 +6,6 @@ for roles lacking salary disclosure, and audits listed ranges for
 clickbait spreads and lowball exploitation.
 """
 
-import re
 import pandas as pd
 import numpy as np
 from typing import Dict, Any, Optional
